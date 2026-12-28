@@ -1,10 +1,10 @@
 // admin-js/app.js
 import { token, apiRequest, showToast } from './api.js?v=3';
-import { lazyLoaders } from './modules.js?v=5';
+import { lazyLoaders } from './modules.js?v=7';
 
 // Global check: if no token, redirect immediately
 if (!token) {
-    window.location.href = "login.html";
+    window.location.href = "login.html" + (location.hash === "#checklist" ? "#checklist" : "");
 } else {
     // DOM Selectors
     const menuItems = document.querySelectorAll(".sidebar-menu li");
@@ -13,6 +13,7 @@ if (!token) {
     const moduleSubtitle = document.getElementById("module-subtitle");
 
     const moduleMeta = {
+        checklist: { title: "Publish checklist", subtitle: "Choose what visitors can see." },
         dashboard: { title: "Dashboard", subtitle: "Overview of your portfolio metrics and database entries." },
         hero: { title: "Hero Section Settings", subtitle: "Manage the hero banner details, text spacing, and taglines." },
         about: { title: "About Me Settings", subtitle: "Update B.Tech details, current year, CGPA, and your profile bio." },
@@ -94,7 +95,7 @@ if (!token) {
                 sessionStorage.removeItem("admin_token");
                 localStorage.removeItem("admin_token");
                 setTimeout(() => {
-                    window.location.href = "login.html";
+                    window.location.href = "login.html" + (location.hash === "#checklist" ? "#checklist" : "");
                 }, 1500);
             }, timeoutMs);
         }
@@ -138,7 +139,7 @@ if (!token) {
     // Browser navigation Back/Forward hash change sync
     window.addEventListener('hashchange', () => {
         const activeTab = handleHashRoute();
-        triggerLazyLoad(activeTab, activeTab === 'dashboard');
+        triggerLazyLoad(activeTab, ['dashboard','checklist','projects','timeline','certifications'].includes(activeTab));
     });
 
     // Sidebar navigation click switcher
@@ -167,7 +168,7 @@ if (!token) {
         logoutBtn.addEventListener("click", () => {
             sessionStorage.removeItem("admin_token");
             localStorage.removeItem("admin_token");
-            window.location.href = "login.html";
+            window.location.href = "login.html" + (location.hash === "#checklist" ? "#checklist" : "");
         });
     }
 }

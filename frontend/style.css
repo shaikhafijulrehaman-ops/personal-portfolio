@@ -2048,3 +2048,5 @@ body.fade-out {
     .cert-tools { flex-wrap: wrap; }
     .cert-tools input { font-size: 16px; }
 }
+
+section[hidden], a[hidden], li[hidden] { display: none !important; }

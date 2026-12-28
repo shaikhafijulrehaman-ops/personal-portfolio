@@ -1712,3 +1712,24 @@ input:checked + .switch-slider:before {
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+#module-checklist .admin-card { overflow: visible; }
+.check-actions {
+    position: sticky; top: 0; z-index: 3; padding: 16px 0;
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+    align-items: center; background: #0e192a; border-bottom: 1px solid var(--border);
+}
+.check-actions p, #check-groups small { display: block; font-size: 13px; line-height: 1.5; color: var(--text-muted); margin-top: 5px; }
+#check-save:disabled { opacity: .6; cursor: default; }
+#check-groups summary { padding: 24px 0 12px; font-size: 18px; font-weight: 600; cursor: pointer; }
+.check-bulk { display: flex; gap: 18px; margin-bottom: 14px; }
+.check-bulk button { color: var(--accent); border: none; background: transparent; cursor: pointer; padding: 6px 0; }
+.check-items { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr)); gap: 10px; }
+.check-items label {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    cursor: pointer; border: 1px solid var(--border); border-radius: 12px;
+    font-size: 14px; line-height: 1.4; overflow-wrap: anywhere;
+}
+.check-items label:has(:checked) { background: var(--glow); border-color: var(--border-hover); }
+.check-items input[type=checkbox] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--secondary); cursor: pointer; }
+.check-items img { width: 64px; height: 48px; border-radius: 5px; object-fit: contain; background: white; }

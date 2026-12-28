@@ -293,6 +293,7 @@ app.get('/api/admin/activity', authenticateToken, async (req, res) => {
 // OPTIMIZATION: COMBINED PORTFOLIO ALL DATA ENDPOINT
 // ==========================================
 app.get('/api/portfolio/all', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
     try {
         const [
             hero,
@@ -310,9 +311,9 @@ app.get('/api/portfolio/all', async (req, res) => {
             supabase.from('hero').select('*').limit(1).maybeSingle(),
             supabase.from('about').select('*').limit(1).maybeSingle(),
             supabase.from('skills').select('*').order('display_order', { ascending: true }),
-            supabase.from('projects').select('*').order('display_order', { ascending: true }),
-            supabase.from('timeline').select('*').order('display_order', { ascending: true }),
-            supabase.from('certificates').select('*').order('display_order', { ascending: true }),
+            supabase.from('projects').select('*').eq('is_visible',true).order('display_order', { ascending: true }),
+            supabase.from('timeline').select('*').eq('is_visible',true).order('display_order', { ascending: true }),
+            supabase.from('certificates').select('*').eq('is_visible',true).order('display_order', { ascending: true }),
             supabase.from('contact_settings').select('*').limit(1).maybeSingle(),
             supabase.from('social_links').select('*').limit(1).maybeSingle(),
             supabase.from('seo_settings').select('*').limit(1).maybeSingle(),
@@ -503,7 +504,34 @@ app.delete('/api/skills/:id', authenticateToken, async (req, res) => {
 // ==========================================
 // CRUD: PROJECTS SECTION
 // ==========================================
-app.get('/api/projects', async (req, res) => {
+// Change only visibility. Leave media, ordering and all other fields intact.
+app.put('/api/admin/checklist', authenticateToken, async (req, res) => {
+    const { changes } = req.body || {};
+    const tables = ['projects', 'timeline', 'certificates'];
+    if (!Array.isArray(changes) || changes.length > 500 || changes.some(change =>
+        !change || !tables.includes(change.table) || typeof change.visible !== 'boolean' ||
+        typeof change.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(change.id))) {
+        return res.status(400).json({error: 'Invalid checklist selection'});
+    }
+    try {
+        // A repeat of a partially completed save is safe.
+        for (const visible of [false, true]) {
+            await Promise.all(tables.map(async table => {
+                const ids = changes.filter(c => c.table === table && c.visible === visible).map(c => c.id);
+                if (!ids.length) return;
+                const {data} = await supabase.from(table).update({is_visible:visible})
+                    .in('id', ids).select('id').throwOnError();
+                if (data.length !== ids.length) throw new Error('Missing entries');
+            }));
+        }
+        if (changes.length) await logActivity('Checklist', 'Updated visibility for ' + changes.length + ' entries', req);
+        res.json({success: true});
+    } catch {
+        res.status(500).json({error: 'Some choices may not have saved. Retry or reload to check.'});
+    }
+});
+
+app.get('/api/projects', authenticateToken, async (req, res) => {
     try {
         const { data, error } = await supabase.from('projects').select('*').order('display_order', { ascending: true });
         if (error) throw error;
@@ -513,7 +541,7 @@ app.get('/api/projects', async (req, res) => {
     }
 });
 
-app.get('/api/projects/:id', async (req, res) => {
+app.get('/api/projects/:id', authenticateToken, async (req, res) => {
     try {
         const { data, error } = await supabase.from('projects').select('*').eq('id', req.params.id).single();
         if (error) throw error;
@@ -525,7 +553,7 @@ app.get('/api/projects/:id', async (req, res) => {
 
 app.post('/api/projects', authenticateToken, async (req, res) => {
     try {
-        const { error } = await supabase.from('projects').insert(req.body);
+        const { error } = await supabase.from('projects').insert({...req.body, is_visible: req.body.is_visible === true});
         if (error) throw error;
         await logActivity('Projects', `Created project: ${req.body.name}`, req);
         res.json({ success: true });
@@ -572,7 +600,7 @@ app.delete('/api/projects/:id', authenticateToken, async (req, res) => {
 // ==========================================
 // CRUD: TIMELINE SECTION
 // ==========================================
-app.get('/api/timeline', async (req, res) => {
+app.get('/api/timeline', authenticateToken, async (req, res) => {
     try {
         const { data, error } = await supabase.from('timeline').select('*').order('display_order', { ascending: true });
         if (error) throw error;
@@ -582,7 +610,7 @@ app.get('/api/timeline', async (req, res) => {
     }
 });
 
-app.get('/api/timeline/:id', async (req, res) => {
+app.get('/api/timeline/:id', authenticateToken, async (req, res) => {
     try {
         const { data, error } = await supabase.from('timeline').select('*').eq('id', req.params.id).single();
         if (error) throw error;
@@ -594,7 +622,7 @@ app.get('/api/timeline/:id', async (req, res) => {
 
 app.post('/api/timeline', authenticateToken, async (req, res) => {
     try {
-        const { error } = await supabase.from('timeline').insert(req.body);
+        const { error } = await supabase.from('timeline').insert({...req.body, is_visible: req.body.badge !== 'Internship' && !/\binternship\b/i.test(req.body.title)});
         if (error) throw error;
         await logActivity('Timeline', `Created timeline event: ${req.body.title}`, req);
         res.json({ success: true });
@@ -641,7 +669,7 @@ app.delete('/api/timeline/:id', authenticateToken, async (req, res) => {
 // ==========================================
 // CRUD: CERTIFICATES SECTION
 // ==========================================
-app.get('/api/certificates', async (req, res) => {
+app.get('/api/certificates', authenticateToken, async (req, res) => {
     try {
         const { data, error } = await supabase.from('certificates').select('*').order('display_order', { ascending: true });
         if (error) throw error;
@@ -651,7 +679,7 @@ app.get('/api/certificates', async (req, res) => {
     }
 });
 
-app.get('/api/certificates/:id', async (req, res) => {
+app.get('/api/certificates/:id', authenticateToken, async (req, res) => {
     try {
         const { data, error } = await supabase.from('certificates').select('*').eq('id', req.params.id).single();
         if (error) throw error;

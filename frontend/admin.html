@@ -20,7 +20,7 @@
     </script>
 
     <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=7">
     
     <!-- CDN Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -34,6 +34,7 @@
         </div>
         <ul class="sidebar-menu">
             <li class="active" data-module="dashboard"><a href="#dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+            <li data-module="checklist"><a href="#checklist"><i class="fa-solid fa-list-check"></i> Publish checklist</a></li>
             <li data-module="hero"><a href="#hero"><i class="fa-solid fa-house"></i> Hero Section</a></li>
             <li data-module="about"><a href="#about"><i class="fa-solid fa-user"></i> About Me</a></li>
             <li data-module="skills"><a href="#skills"><i class="fa-solid fa-list-check"></i> Skills</a></li>
@@ -72,6 +73,16 @@
         <!-- ========================================================
              MODULE: Dashboard (Overview)
              ======================================================== -->
+        <section id="module-checklist" class="dashboard-module">
+            <div class="admin-card">
+                <div class="check-actions">
+                    <div><strong id="check-total" aria-live="polite">Loading…</strong>
+                    <p>Only checked items appear on the portfolio. Unchecking keeps the item in admin.</p></div>
+                    <button type="button" class="btn-primary" id="check-save" disabled>Save selection</button>
+                </div>
+                <div id="check-groups"></div>
+            </div>
+        </section>
         <section id="module-dashboard" class="dashboard-module active">
             <!-- Stats Grid -->
             <div class="stats-grid">
@@ -1396,7 +1407,7 @@
                         <input type="text" id="cert-link">
                     </div>
                     <div class="form-group full-width">
-                        <label><input type="checkbox" id="cert-visible" checked style="width:auto"> Show on portfolio</label>
+                        <label><input type="checkbox" id="cert-visible" style="width:auto"> Show on portfolio</label>
                         <label>Certificate Image</label>
                         <div class="image-selector-widget" data-target="cert-image">
                             <div class="selector-preview-container" id="cert-image-preview">
@@ -1503,7 +1514,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 
     <!-- Admin dashboard core client-side controller script -->
-    <script type="module" src="admin-js/app.js?v=5"></script>
+    <script type="module" src="admin-js/app.js?v=7"></script>
 
     <!-- Reusable Premium Confirmation Modal HTML -->
     <div class="modal-overlay" id="confirm-modal-overlay">

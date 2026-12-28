@@ -277,7 +277,7 @@
                 }).then(res => {
                     const contentType = res.headers.get("content-type");
                     if (res.ok && contentType && contentType.includes("application/json")) {
-                        window.location.href = "admin.html";
+                        window.location.href = "admin.html" + (location.hash === "#checklist" ? "#checklist" : "");
                     } else {
                         if (recoveryLoader) recoveryLoader.style.display = 'none';
                         sessionStorage.removeItem("admin_token");
@@ -359,7 +359,7 @@
 
                     // Save token and redirect
                     (document.getElementById("remember-me").checked ? localStorage : sessionStorage).setItem("admin_token", data.token);
-                    window.location.href = "admin.html";
+                    window.location.href = "admin.html" + (location.hash === "#checklist" ? "#checklist" : "");
                 } catch (err) {
                     console.error("Login error:", err);
                     errorText.textContent = err.message || "Authentication failed.";

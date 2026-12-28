@@ -7,7 +7,7 @@
     <script src="config.js?v=5"></script>
     
     <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
     
     <!-- CDN Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -397,6 +397,12 @@
                     const heroRes = data.hero;
                     const aboutRes = data.about;
                     const skillsRes = data.skills;
+                    function setSection(id, visible) {
+                        document.getElementById(id).hidden = !visible;
+                        document.querySelectorAll('a[href="#' + id + '"]').forEach(link => {
+                            (link.closest('li') || link).hidden = !visible;
+                        });
+                    }
                     const allProjects = (data.projects || []).filter(p => p.is_visible !== false);
                     const timelineRes = data.timeline;
                     const certRes = data.certificates;
@@ -631,6 +637,7 @@
 
                     // 4. Populate Projects
                     const filteredProjects = allProjects.filter(p => p.status === 'Completed' || p.status === 'Upcoming');
+                    setSection('projects', filteredProjects.length > 0);
                     window.allProjectsList = filteredProjects;
 
                     window.renderProjects = (filter = 'all') => {
@@ -644,7 +651,7 @@
 
                         const completedProjects = filteredProjects.filter(p => p.status === 'Completed');
                         const upcomingProjects = filteredProjects.filter(p => p.status === 'Upcoming');
-                        document.querySelector('.project-filters').hidden = !upcomingProjects.length;
+                        document.querySelector('.project-filters').hidden = !upcomingProjects.length || !completedProjects.length;
 
                         if (filter === 'completed') {
                             completedWrapper.style.display = 'block';
@@ -653,7 +660,7 @@
                             completedWrapper.style.display = 'none';
                             upcomingWrapper.style.display = 'block';
                         } else {
-                            completedWrapper.style.display = 'block';
+                            completedWrapper.style.display = completedProjects.length ? 'block' : 'none';
                             upcomingWrapper.style.display = upcomingProjects.length ? 'block' : 'none';
                         }
 
@@ -806,9 +813,8 @@
                             }
                             internGrid.appendChild(card);
                         }
-                        internships.hidden = !internGrid.childElementCount;
-                        document.querySelector('.link-ul a[href="#internships"]').closest('li').hidden = internships.hidden;
-                        document.querySelector('.mobile-compact-nav a[href="#internships"]').hidden = internships.hidden;
+                        setSection('internships', internGrid.childElementCount > 0);
+                        setSection('experience', visible.some(item => !isIntern(item)));
                         visible.filter(item => !isIntern(item)).forEach((item, index) => {
                             const side = index % 2 === 0 ? 'timeline-left' : 'timeline-right';
                             const div = document.createElement('div');
@@ -838,6 +844,7 @@
                     // Render each published certificate once, in the admin's display order.
                     const grid = document.getElementById('cert-grid');
                     const certificates = (certRes || []).filter(cert => cert.is_visible !== false);
+                    setSection('certifications', certificates.length > 0);
                     const linkedPost = cert => /^https:\/\/www\.linkedin\.com\//.test(cert.credential_link || '') && !cert.image_url;
                     window.allCertificatesList = certificates.filter(cert => !linkedPost(cert));
                     grid.replaceChildren();
@@ -940,20 +947,10 @@
                     }
                 };
 
-                // STALE-WHILE-REVALIDATE CACHE STRATEGY
-                localStorage.removeItem('portfolio_cache');
-                localStorage.removeItem('portfolio_cache_v3');
-                localStorage.removeItem('portfolio_cache_v4');
-                const cachedDataStr = localStorage.getItem('portfolio_cache_v5');
-                if (cachedDataStr) {
-                    try {
-                        const cachedData = JSON.parse(cachedDataStr);
-                        populateSections(cachedData);
-                    } catch (e) {
-                        console.error("Failed to parse cached portfolio data:", e);
-                    }
+                // Always honor the latest public selection, including newly hidden entries.
+                for (const key of ['portfolio_cache','portfolio_cache_v3','portfolio_cache_v4','portfolio_cache_v5']) {
+                    try { localStorage.removeItem(key); } catch {}
                 }
-
                 try {
                     // Fetch all portfolio data in a single optimized request
                     const response = await fetch('/api/portfolio/all');
@@ -966,8 +963,6 @@
                         document.querySelector(location.hash).scrollIntoView({ behavior: 'instant' });
                     }
                     
-                    // Save to local storage cache for next instant load
-                    localStorage.setItem('portfolio_cache_v5', JSON.stringify(data));
                 } catch (err) {
                     if (!window.allCertificatesList) {
                         document.getElementById('cert-grid').textContent = 'Certificates could not load. Please refresh the page.';

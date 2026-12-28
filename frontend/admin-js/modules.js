@@ -243,6 +243,7 @@ window.duplicateProject = async (id) => {
         if (data) {
             const copy = {
                 ...data,
+                is_visible: false,
                 name: `${data.name} (Copy)`
             };
             delete copy.id;
@@ -346,7 +347,7 @@ window.duplicateCertificate = async (id) => {
                 issue_date: data.issue_date,
                 credential_link: data.credential_link,
                 image_url: data.image_url,
-                is_visible: data.is_visible
+                is_visible: false
             };
             await apiRequest('/api/certificates', { method: 'POST', body: copy });
             showToast("Certificate duplicated!", "success");
@@ -403,7 +404,9 @@ window.deleteMobileFABMenuItem = (id) => {
 // ==========================================
 // Tab Controllers Object
 // ==========================================
+import { loadChecklist } from './checklist.js?v=7';
 export const lazyLoaders = {
+    checklist: loadChecklist,
     // ------------------------------------------
     // MODULE: Dashboard
     // ------------------------------------------
@@ -485,7 +488,7 @@ export const lazyLoaders = {
             if (proj.status === 'Completed') {
                 tr.innerHTML = `
                     <td><i class="fa-solid fa-grip-vertical drag-handle"></i></td>
-                    <td><strong>${proj.name}</strong></td>
+                    <td><strong>${proj.name}</strong>${proj.is_visible === false ? ' (Hidden)' : ''}</td>
                     <td>${proj.short_desc || ''}</td>
                     <td>${proj.technologies ? proj.technologies.slice(0, 3).join(', ') : ''}</td>
                     <td>${proj.is_featured ? '<span class="badge-status badge-published"><i class="fa-solid fa-star"></i> Featured</span>' : '<span style="color:var(--text-muted);">Standard</span>'}</td>
@@ -499,7 +502,7 @@ export const lazyLoaders = {
             } else {
                 tr.innerHTML = `
                     <td><i class="fa-solid fa-grip-vertical drag-handle"></i></td>
-                    <td><strong>${proj.name}</strong></td>
+                    <td><strong>${proj.name}</strong>${proj.is_visible === false ? ' (Hidden)' : ''}</td>
                     <td>${proj.short_desc || ''}</td>
                     <td>${proj.technologies ? proj.technologies.slice(0, 3).join(', ') : ''}</td>
                     <td>${proj.dev_stage || 'Planning'}</td>
@@ -532,7 +535,7 @@ export const lazyLoaders = {
             tr.setAttribute('data-id', item._id);
             tr.innerHTML = `
                 <td><i class="fa-solid fa-grip-vertical drag-handle"></i></td>
-                <td><strong>${item.title}</strong></td>
+                <td><strong>${item.title}</strong>${item.is_visible === false ? ' (Hidden)' : ''}</td>
                 <td>${item.badge}</td>
                 <td>${item.start_date} - ${item.end_date || 'Present'}</td>
                 <td>${item.description ? item.description.substring(0, 40) + '...' : ''}</td>
