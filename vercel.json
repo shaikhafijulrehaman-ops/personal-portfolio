@@ -27,7 +27,7 @@
       "destination": "/api/[...route].js"
     },
     {
-      "source": "/uploads/(.*)",
+      "source": "/(.*)",
       "destination": "/api/[...route].js"
     }
   ]

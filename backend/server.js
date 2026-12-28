@@ -1602,6 +1602,13 @@ app.post('/api/media/delete', authenticateToken, async (req, res) => {
     }
 });
 
+// Vercel forwards unmatched paths after checking the static files.
+app.use((req, res) => {
+    res.status(404);
+    if (req.path.startsWith('/api/')) return res.json({ error: 'Endpoint not found' });
+    res.sendFile(path.join(__dirname, '../frontend/404.html'));
+});
+
 if (require.main === module) {
     app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 }
