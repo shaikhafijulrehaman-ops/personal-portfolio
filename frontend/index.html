@@ -7,7 +7,7 @@
     <script src="config.js?v=5"></script>
     
     <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     
     <!-- CDN Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -28,9 +28,10 @@
             </div>
             <!-- Compact mobile-only nav pill -->
             <div class="mobile-compact-nav">
-                <a href="https://github.com/shaikhafijulrehaman-ops" target="_blank"><i class="fa-brands fa-github"></i> GitHub</a>
-                <a href="https://www.linkedin.com/in/shaik-hafijulrehaman-b78793358" target="_blank"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
-                <a href="#contact"><i class="fa-solid fa-paper-plane"></i> Contact</a>
+                <a href="#projects">Projects</a>
+                <a href="#internships">Internships</a>
+                <a href="#certifications">Certifications</a>
+                <a href="#contact">Contact</a>
             </div>
             <div class="links">
                 <ul class="link-ul">
@@ -240,6 +241,10 @@
 
     <section class="certifications-section" id="certifications">
         <h2 class="section-title">Certifications</h2>
+        <div class="cert-tools">
+            <input type="search" id="cert-search" placeholder="Search by certificate or issuer" aria-label="Search by certificate or issuer">
+            <output id="cert-count" for="cert-search"></output>
+        </div>
         <div class="cert-grid" id="cert-grid" aria-live="polite">
             <p>Loading certificates…</p>
         </div>
@@ -754,7 +759,6 @@
                             "max-glare": 0.15,
                             scale: 1.02
                         });
-                        
 
                     };
 
@@ -785,10 +789,26 @@
                             card.querySelector('h3').textContent = item.title;
                             card.querySelector('p').textContent = item.description;
                             card.querySelector('small').textContent = [item.start_date,item.end_date].filter(Boolean).join(' · ');
+                            const proof = (certRes || []).find(cert =>
+                                cert.is_visible !== false && cert.image_url && cert.organization === item.company &&
+                                cert.title.toLowerCase().startsWith(item.title.toLowerCase()));
+                            if (proof) {
+                                const button = document.createElement('button');
+                                button.type = 'button';
+                                button.className = 'intern-proof';
+                                const preview = new Image();
+                                preview.loading = 'lazy';
+                                preview.alt = '';
+                                preview.src = proof.image_url;
+                                button.append(preview, 'View internship certificate');
+                                button.onclick = () => openCertLightbox(proof.id || proof._id);
+                                card.appendChild(button);
+                            }
                             internGrid.appendChild(card);
                         }
                         internships.hidden = !internGrid.childElementCount;
-                        document.querySelector('a[href="#internships"]').closest('li').hidden = internships.hidden;
+                        document.querySelector('.link-ul a[href="#internships"]').closest('li').hidden = internships.hidden;
+                        document.querySelector('.mobile-compact-nav a[href="#internships"]').hidden = internships.hidden;
                         visible.filter(item => !isIntern(item)).forEach((item, index) => {
                             const side = index % 2 === 0 ? 'timeline-left' : 'timeline-right';
                             const div = document.createElement('div');
@@ -825,7 +845,7 @@
                         const card = document.createElement('article');
                         card.className = 'cert-card glass-card';
                         card.innerHTML = `
-                            <div class="cert-img"><img decoding="async" alt=""></div>
+                            <div class="cert-img"><img loading="lazy" decoding="async" alt=""></div>
                             <div class="cert-org"></div>
                             <h3></h3>
                             <div class="cert-date"></div>
@@ -858,6 +878,19 @@
                         }
                         grid.appendChild(card);
                     }
+                    const search = document.getElementById('cert-search');
+                    const cards = Array.from(grid.children);
+                    search.oninput = () => {
+                        const query = search.value.trim().toLowerCase();
+                        let count = 0;
+                        certificates.forEach((cert, index) => {
+                            const match = [cert.title,cert.organization,cert.issue_date].join(' ').toLowerCase().includes(query);
+                            cards[index].hidden = !match;
+                            if (match) count++;
+                        });
+                        document.getElementById('cert-count').textContent = count ? count + ' of ' + certificates.length : 'No matches';
+                    };
+                    search.oninput();
                     if (!certificates.length) grid.textContent = 'No certificates published yet.';
 
                     // 7. Populate Contact Info
