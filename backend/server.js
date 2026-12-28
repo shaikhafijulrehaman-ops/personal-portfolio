@@ -738,48 +738,6 @@ app.delete('/api/certificates/:id', authenticateToken, async (req, res) => {
 // ==========================================
 // CRUD: CONTACT SETTINGS
 // ==========================================
-// Public message delivery is separate from the authenticated contact settings.
-const recentMessages = new Map();
-app.post('/api/contact/message', async (req, res) => {
-    if (!req.is('application/json')) return res.sendStatus(415);
-    const body = req.body || {};
-    if (body._honey) return res.sendStatus(400);
-    const fields = {};
-    for (const [key, max] of Object.entries({name:100,email:254,subject:160,message:5000})) {
-        const value = typeof body[key] === 'string' ? body[key].trim() : '';
-        if (!value || value.length > max || (key !== 'message' && /[\r\n]/.test(value))) {
-            return res.status(400).json({error:'Invalid form fields'});
-        }
-        fields[key] = value;
-    }
-    if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(fields.email)) {
-        return res.status(400).json({error:'Invalid email'});
-    }
-    const ip = req.get('x-vercel-forwarded-for') || req.ip;
-    const now = Date.now();
-    for (const [key, value] of recentMessages) if (value.until <= now) recentMessages.delete(key);
-    const limit = recentMessages.get(ip) || {count:0,until:now+60000};
-    if (++limit.count > 4) return res.sendStatus(429);
-    recentMessages.set(ip,limit);
-    try {
-        const {data} = await supabase.from('contact_settings').select('email').limit(1).single().throwOnError();
-        const inbox = data.email.trim();
-        if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(inbox)) throw new Error('Missing recipient');
-        const site = 'https://personal-portfolio-ivory-sigma-41.vercel.app';
-        const delivery = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(inbox).replace('%40','@'), {
-            method: 'POST',
-            headers: { 'Content-Type':'application/json', Accept:'application/json', Origin: site, Referer: site+'/' },
-            body: JSON.stringify({...fields, _subject:'New Portfolio Message!', _template:'table'}),
-            signal: AbortSignal.timeout(48000)
-        });
-        const result = await delivery.json();
-        if (!delivery.ok || String(result.success) !== 'true') throw new Error('Unconfirmed');
-        res.json({success:true});
-    } catch {
-        res.status(502).json({error:'Delivery could not be confirmed'});
-    }
-});
-
 app.get('/api/contact', async (req, res) => {
     try {
         let { data, error } = await supabase.from('contact_settings').select('*').limit(1).single();

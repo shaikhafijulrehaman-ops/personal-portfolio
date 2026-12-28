@@ -17,16 +17,17 @@
         }
         const target = new URL(form.action);
         const recipient = decodeURIComponent(target.pathname.slice(1));
+        target.pathname = '/ajax' + target.pathname;
         button.disabled = true;
         button.textContent = 'Sending…';
         status.textContent = 'Sending your message. Please keep this page open.';
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
+        const timeout = setTimeout(() => controller.abort(), 115000);
         try {
-            const response = await fetch('/api/contact/message', {
+            const response = await fetch(target.href, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify(fields),
+                headers: { Accept: 'application/json' },
+                body: new URLSearchParams(fields),
                 signal: controller.signal
             });
             const result = await response.json();
