@@ -291,24 +291,22 @@
             </div>
             <div class="contact-form glass-card" data-aos="fade-left" data-aos-duration="1000">
                 <form id="contact-form" action="https://formsubmit.co/shaikhafijulrehaman@gmail.com" method="POST">
-                    <!-- FormSubmit Configuration -->
-                    <input type="hidden" name="_next" id="form-redirect-url">
                     <input type="hidden" name="_subject" value="New Portfolio Message!">
-                    <input type="text" name="_honeypot" style="display:none">
-                    
+                    <input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden>
                     <div class="form-group">
-                        <input type="text" placeholder="Your Name" required name="Name">
+                        <input type="text" placeholder="Your Name" required maxlength="100" name="name" aria-label="Name">
                     </div>
                     <div class="form-group">
-                        <input type="email" placeholder="Your Email" required name="Email">
+                        <input type="email" placeholder="Your Email" required maxlength="254" name="email" aria-label="Email">
                     </div>
                     <div class="form-group">
-                        <input type="text" placeholder="Subject" required name="Subject">
+                        <input type="text" placeholder="Subject" required maxlength="160" name="subject" aria-label="Subject">
                     </div>
                     <div class="form-group">
                         <textarea name="Message" placeholder="Your Message" rows="5" required></textarea>
                     </div>
                     <button type="submit">Send Message</button>
+                    <p id="contact-status" role="status" aria-live="polite"></p>
                 </form>
             </div>
         </div>
@@ -325,6 +323,7 @@
     </footer>
 
     <!-- JS Scripts -->
+    <script src="contact.js?v=1"></script>
     <script src="mobile-nav.js?v=2"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
@@ -985,91 +984,6 @@
             // Trigger dynamic load
             loadDynamicPortfolio();
 
-            // 10. Handle Contact Form Submission & Success Redirect Feedback
-            const redirectUrlEl = document.getElementById('form-redirect-url');
-            if (redirectUrlEl) {
-                redirectUrlEl.value = window.location.origin + window.location.pathname + "?success=true";
-            }
-
-            // Check if user redirected back from FormSubmit successfully
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('success') === 'true') {
-                setTimeout(() => {
-                    showContactFeedback(true, "Your message has been sent successfully!");
-                }, 500);
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
-
-            // Defensive Fallback for Cached Browsers (intercepts old ?user_name=... query parameters)
-            if (urlParams.has('user_name') && urlParams.has('user_email')) {
-                const name = urlParams.get('user_name');
-                const email = urlParams.get('user_email');
-                const subject = urlParams.get('subject') || 'No Subject';
-                const message = urlParams.get('message') || '';
-                
-                const tempForm = document.createElement('form');
-                tempForm.action = 'https://formsubmit.co/shaikhafijulrehaman@gmail.com';
-                tempForm.method = 'POST';
-                tempForm.style.display = 'none';
-                
-                const addField = (n, v) => {
-                    const inp = document.createElement('input');
-                    inp.type = 'hidden';
-                    inp.name = n;
-                    inp.value = v;
-                    tempForm.appendChild(inp);
-                };
-                
-                addField('Name', name);
-                addField('Email', email);
-                addField('Subject', subject);
-                addField('Message', message);
-                addField('_next', window.location.origin + window.location.pathname + '?success=true');
-                
-                document.body.appendChild(tempForm);
-                tempForm.submit();
-            }
-
-            function showContactFeedback(isSuccess, message) {
-                const existingToast = document.getElementById('contact-toast');
-                if (existingToast) existingToast.remove();
-
-                const toast = document.createElement('div');
-                toast.id = 'contact-toast';
-                toast.style.position = 'fixed';
-                toast.style.bottom = '30px';
-                toast.style.right = '30px';
-                toast.style.zIndex = '999999';
-                toast.style.padding = '15px 25px';
-                toast.style.borderRadius = '8px';
-                toast.style.color = '#fff';
-                toast.style.fontFamily = "'Orbitron', sans-serif";
-                toast.style.fontSize = '13px';
-                toast.style.fontWeight = '500';
-                toast.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
-                toast.style.backdropFilter = 'blur(10px)';
-                toast.style.webkitBackdropFilter = 'blur(10px)';
-                toast.style.border = isSuccess ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)';
-                toast.style.background = isSuccess ? 'rgba(16, 185, 129, 0.85)' : 'rgba(239, 68, 68, 0.85)';
-                toast.style.transition = 'all 0.3s ease';
-                toast.style.transform = 'translateY(50px)';
-                toast.style.opacity = '0';
-                
-                toast.innerHTML = `<i class="${isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'}" style="margin-right: 10px;"></i> ${message}`;
-                
-                document.body.appendChild(toast);
-
-                setTimeout(() => {
-                    toast.style.transform = 'translateY(0)';
-                    toast.style.opacity = '1';
-                }, 10);
-
-                setTimeout(() => {
-                    toast.style.transform = 'translateY(50px)';
-                    toast.style.opacity = '0';
-                    setTimeout(() => toast.remove(), 300);
-                }, 5000);
-            }
         });
     </script>
     <!-- Premium Fullscreen Certificate Lightbox -->
