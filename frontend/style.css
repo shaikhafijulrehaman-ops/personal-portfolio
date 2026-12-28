@@ -1163,121 +1163,82 @@ section {
     color: var(--success);
 }
 
-/* Certifications Slider (Marquee) */
+/* Certifications */
 .certifications-section {
     background: var(--bg-secondary);
-    overflow: hidden;
+    scroll-margin-top: 64px;
 }
 
-.marquee-container {
-    width: 100%;
-    overflow: hidden;
-    position: relative;
-    padding: 20px 0;
-}
-
-.marquee-container::before,
-.marquee-container::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    width: 150px;
-    height: 100%;
-    z-index: 2;
-    pointer-events: none;
-}
-
-.marquee-container::before {
-    left: 0;
-    background: linear-gradient(to right, var(--bg) 0%, transparent 100%);
-}
-
-.marquee-container::after {
-    right: 0;
-    background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
-}
-
-.marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marqueeScroll 25s linear infinite;
-    gap: 30px;
-}
-
-.marquee-container:hover .marquee-track {
-    animation-play-state: paused;
-}
-
-@keyframes marqueeScroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    gap: clamp(18px, 3vw, 32px);
+    max-width: 1000px;
+    margin: 0 auto;
+    justify-items: center;
 }
 
 .cert-card {
-    width: 320px;
-    flex-shrink: 0;
-    padding: 20px;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    max-width: 485px;
+    min-width: 0;
+    padding: clamp(16px, 2vw, 24px);
+    text-align: left;
+    cursor: pointer;
 }
 
 .cert-img {
-    height: 160px;
+    aspect-ratio: 1.4;
+    background: white;
     border-radius: 10px;
     overflow: hidden;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
     border: 1px solid var(--border);
 }
 
 .cert-img img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .cert-card h3 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 16px;
-    margin-bottom: 6px;
+    font: 600 clamp(18px, 1.6vw, 22px)/1.35 'Poppins', sans-serif;
+    margin: 6px 0 8px;
+    overflow-wrap: anywhere;
     color: var(--text);
-    height: 44px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
 }
 
 .cert-org {
-    font-size: 13px;
-    color: var(--accent);
-    font-weight: 500;
-    margin-bottom: 4px;
+    color: var(--hover);
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .cert-date {
-    font-size: 11px;
+    font-size: 14px;
     color: var(--text-muted);
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .cert-card .btn-cert {
-    text-decoration: none;
-    text-align: center;
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    color: var(--secondary);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 8px 0;
-    border-radius: 10px;
-    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding: 14px 0 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--border);
+    color: #1d4ed8;
+    font: 600 14px 'Inter', sans-serif;
+    cursor: pointer;
 }
 
-.cert-card:hover .btn-cert {
-    border-color: var(--secondary);
-    color: var(--text) !important;
-    background: var(--bg-secondary);
+.cert-card:hover .btn-cert, .cert-card:focus-within .btn-cert {
+    color: var(--text);
 }
 
 /* GitHub Section */

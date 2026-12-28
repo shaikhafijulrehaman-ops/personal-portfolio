@@ -1,6 +1,6 @@
 // admin-js/modules.js
 import { apiRequest, showToast } from './api.js?v=3';
-import { openMediaPicker } from './media-picker.js?v=3';
+import { openMediaPicker } from './media-picker.js?v=4';
 
 // ==========================================
 // Reusable Premium Confirmation Dialog Helper
@@ -317,6 +317,7 @@ window.editCertificate = async (id) => {
             document.getElementById('cert-title').value = data.title || '';
             document.getElementById('cert-org').value = data.organization || '';
             document.getElementById('cert-date').value = data.issue_date || '';
+            document.getElementById('cert-visible').checked = data.is_visible !== false;
             document.getElementById('cert-link').value = data.credential_link || '';
             updateSelectorPreview('cert-image', data.image_url || '');
             
@@ -559,7 +560,7 @@ export const lazyLoaders = {
                 tr.setAttribute('data-id', cert._id);
                 tr.innerHTML = `
                     <td><i class="fa-solid fa-grip-vertical drag-handle"></i></td>
-                    <td><strong>${cert.title}</strong></td>
+                    <td><strong>${cert.title}</strong>${cert.is_visible === false ? ' (Hidden)' : ''}</td>
                     <td>${cert.organization}</td>
                     <td>${cert.issue_date}</td>
                     <td class="actions-cell">
@@ -568,6 +569,11 @@ export const lazyLoaders = {
                         <button class="btn-icon delete-btn" onclick="deleteCertificate('${cert._id}')"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 `;
+                const preview = document.createElement('img');
+                preview.src = window.optimizeImageUrl(cert.image_url || 'images/cert_placeholder.webp', 180);
+                preview.alt = cert.title;
+                preview.style.cssText = 'width:80px;height:58px;object-fit:contain;vertical-align:middle;margin-left:10px';
+                tr.cells[0].appendChild(preview);
                 tbody.appendChild(tr);
             });
             setupSortable('certs-table-body', '/api/certificates/reorder');
@@ -1546,6 +1552,7 @@ if (certForm) {
         const issue_date = document.getElementById('cert-date').value.trim();
         const credential_link = document.getElementById('cert-link').value.trim();
         const image_url = document.getElementById('cert-image').value;
+        const is_visible = document.getElementById('cert-visible').checked;
         
         if (!title) {
             showToast("Certificate Title is required.", "error");
@@ -1566,7 +1573,7 @@ if (certForm) {
         try {
             await apiRequest(url, {
                 method,
-                body: { title, organization, issue_date, credential_link, image_url }
+                body: { title, organization, issue_date, credential_link, image_url, is_visible }
             });
             showToast(id ? "Certification updated successfully!" : "Certification added successfully!", "success");
             window.closeCertModal();

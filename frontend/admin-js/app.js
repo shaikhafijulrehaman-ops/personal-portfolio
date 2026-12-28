@@ -1,6 +1,6 @@
 // admin-js/app.js
 import { token, apiRequest, showToast } from './api.js?v=3';
-import { lazyLoaders } from './modules.js?v=3';
+import { lazyLoaders } from './modules.js?v=4';
 
 // Global check: if no token, redirect immediately
 if (!token) {
@@ -19,7 +19,7 @@ if (!token) {
         skills: { title: "Skills Management", subtitle: "Insert, edit, delete, or drag-and-drop to reorder frontend/backend skills." },
         projects: { title: "Projects Management", subtitle: "Configure featured project cards, technology tags, and details." },
         timeline: { title: "Timeline Settings", subtitle: "Add education and professional experience nodes to your vertical timeline." },
-        certifications: { title: "Certifications", subtitle: "Manage horizontal scrolling certifications slider listings." },
+        certifications: { title: "Certifications", subtitle: "Manage certificate images, visibility and display order." },
         contact: { title: "Contact Settings", subtitle: "Update email, location, phone, and direct messaging socials." },
         seo: { title: "SEO Settings", subtitle: "Configure Open Graph metadata, titles, keywords, and search tags." },
         media: { title: "Media Manager", subtitle: "Manage your portfolio graphics assets. Upload files directly." },

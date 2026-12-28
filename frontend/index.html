@@ -7,7 +7,7 @@
     <script src="config.js?v=2"></script>
     
     <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     
     <!-- CDN Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -294,20 +294,12 @@
         </div>
     </section>
 
-    <!-- Certifications Section (Horizontal Infinite Auto-Scroll) -->
     <section class="certifications-section" id="certifications">
-        <h2 class="section-title" data-aos="fade-up">Certifications</h2>
-        <div class="marquee-container" data-aos="fade-up">
-            <div class="marquee-track" id="marquee-track" style="justify-content: center;">
-                <div style="text-align: center; color: var(--text-muted); padding: 40px; width: 100%;">
-                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; color: var(--accent); margin-bottom: 10px;"></i>
-                    <p style="font-size: 14px; font-family: 'Orbitron', sans-serif;">Loading Certificates...</p>
-                </div>
-            </div>
+        <h2 class="section-title">Certifications</h2>
+        <div class="cert-grid" id="cert-grid" aria-live="polite">
+            <p>Loading certificates…</p>
         </div>
     </section>
-
-
 
     <!-- Contact Section -->
     <section class="contact-section" id="contact">
@@ -894,38 +886,37 @@
                         });
                     }
 
-                    // 6. Populate Certifications
-                    const track = document.getElementById('marquee-track');
-                    if (certRes && certRes.length > 0) {
-                        const visibleCerts = certRes.filter(c => c.is_visible);
-                        window.allCertificatesList = visibleCerts;
-                        
-                        if (track) {
-                            track.innerHTML = '';
-                            track.style.justifyContent = '';
-
-                            // Duplicate to ensure seamless infinite loop marquee scroll
-                            const doubleCerts = [...visibleCerts, ...visibleCerts];
-                            doubleCerts.forEach(c => {
-                                const card = document.createElement('div');
-                                card.className = 'cert-card glass-card';
-                                card.innerHTML = `
-                                    <div class="cert-img" style="aspect-ratio: 4/3; overflow: hidden; background: #0b0f19;">
-                                        <img src="${optimizeImageUrl(c.image_url || 'images/cert_placeholder.webp', 400)}" alt="${c.title}" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.src='images/cert_placeholder.webp';">
-                                    </div>
-                                    <h3>${c.title}</h3>
-                                    <div class="cert-org">${c.organization}</div>
-                                    <div class="cert-date">Issued: ${c.issue_date}</div>
-                                    <a href="javascript:void(0)" class="btn-cert" onclick="openCertLightbox('${c.id || c._id}')">View Certificate</a>
-                                `;
-                                track.appendChild(card);
-                            });
-                        }
-                    } else {
-                        if (track) {
-                            track.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 40px; width: 100%;"><p style="font-size: 14px; font-family: 'Orbitron', sans-serif;">No certificates found.</p></div>`;
-                        }
+                    // Render each published certificate once, in the admin's display order.
+                    const grid = document.getElementById('cert-grid');
+                    const certificates = (certRes || []).filter(cert => cert.is_visible !== false);
+                    window.allCertificatesList = certificates;
+                    grid.replaceChildren();
+                    for (const cert of certificates) {
+                        const card = document.createElement('article');
+                        card.className = 'cert-card glass-card';
+                        card.innerHTML = `
+                            <div class="cert-img"><img decoding="async" alt=""></div>
+                            <div class="cert-org"></div>
+                            <h3></h3>
+                            <div class="cert-date"></div>
+                            <button type="button" class="btn-cert">View Certificate
+                                <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                            </button>`;
+                        const image = card.querySelector('img');
+                        image.onerror = () => {
+                            image.onerror = null;
+                            image.src = cert.image_url || 'images/cert_placeholder.webp';
+                        };
+                        image.src = optimizeImageUrl(cert.image_url || 'images/cert_placeholder.webp', 900);
+                        image.alt = cert.title + ' certificate';
+                        card.querySelector('.cert-org').textContent = cert.organization;
+                        card.querySelector('h3').textContent = cert.title;
+                        card.querySelector('.cert-date').textContent = cert.issue_date ? 'Issued ' + cert.issue_date : '';
+                        card.querySelector('button').setAttribute('aria-label', 'View Certificate: ' + cert.title);
+                        card.addEventListener('click', () => openCertLightbox(cert.id || cert._id));
+                        grid.appendChild(card);
                     }
+                    if (!certificates.length) grid.textContent = 'No certificates published yet.';
 
                     // 7. Populate Contact Info
                     if (contactRes && contactRes.email) {
@@ -976,7 +967,8 @@
 
                 // STALE-WHILE-REVALIDATE CACHE STRATEGY
                 localStorage.removeItem('portfolio_cache');
-                const cachedDataStr = localStorage.getItem('portfolio_cache_v3');
+                localStorage.removeItem('portfolio_cache_v3');
+                const cachedDataStr = localStorage.getItem('portfolio_cache_v4');
                 if (cachedDataStr) {
                     try {
                         const cachedData = JSON.parse(cachedDataStr);
@@ -994,10 +986,16 @@
                     
                     // Render fresh data
                     populateSections(data);
+                    if (location.hash === '#certifications') {
+                        document.getElementById('certifications').scrollIntoView({ behavior: 'instant' });
+                    }
                     
                     // Save to local storage cache for next instant load
-                    localStorage.setItem('portfolio_cache_v3', JSON.stringify(data));
+                    localStorage.setItem('portfolio_cache_v4', JSON.stringify(data));
                 } catch (err) {
+                    if (!window.allCertificatesList) {
+                        document.getElementById('cert-grid').textContent = 'Certificates could not load. Please refresh the page.';
+                    }
                     console.error("Error loading server dynamic database API records. Using defaults.", err);
                 }
 
@@ -1245,8 +1243,8 @@
                 width: 95%;
                 height: 70%;
             }
-            #lightbox-prev { left: 15px; }
-            #lightbox-next { right: 15px; }
+            #lightbox-prev { left: 15px; top: 88%; }
+            #lightbox-next { right: 15px; top: 88%; }
             .lightbox-nav {
                 width: 44px;
                 height: 44px;
@@ -1255,7 +1253,7 @@
         }
     </style>
 
-    <div id="cert-lightbox" onclick="if(event.target === this) closeCertLightbox();">
+    <div id="cert-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" onclick="if(event.target === this) closeCertLightbox();">
         <div class="lightbox-header">
             <div class="lightbox-details">
                 <h3 id="lightbox-title">Certificate</h3>
@@ -1310,7 +1308,7 @@
             if (modal) {
                 modal.classList.remove('active');
                 setTimeout(() => {
-                    modal.style.display = 'none';
+                    if (!modal.classList.contains('active')) modal.style.display = 'none';
                 }, 300);
             }
         };
@@ -1332,8 +1330,13 @@
             title.innerText = cert.title;
             org.innerText = cert.organization;
             
-            downloadBtn.href = cert.image_url;
-            downloadBtn.setAttribute('download', `${cert.title.replace(/\s+/g, '_')}_Certificate.png`);
+            img.alt = cert.title + ' certificate';
+            const source = new URL(cert.image_url, location.href);
+            if (source.hostname === 'res.cloudinary.com') {
+                source.pathname = source.pathname.replace('/image/upload/', '/image/upload/fl_attachment/');
+            }
+            downloadBtn.href = source.href;
+            downloadBtn.setAttribute('download', `${cert.title.replace(/\s+/g, '_')}_Certificate.${cert.image_url.split('.').pop()}`);
             
             originalBtn.href = cert.credential_link && cert.credential_link !== '#' ? cert.credential_link : cert.image_url;
             if (cert.credential_link && cert.credential_link !== '#') {

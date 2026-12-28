@@ -1,6 +1,6 @@
 // admin-js/media-picker.js
 import { apiRequest, showToast } from './api.js?v=3';
-import { updateSelectorPreview } from './modules.js?v=3';
+import { updateSelectorPreview } from './modules.js?v=4';
 
 let currentPickerTarget = null;
 let pickerCurrentFolder = '';
