@@ -7,7 +7,7 @@
     <script src="config.js?v=5"></script>
     
     <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css?v=9">
     
     <!-- CDN Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -323,7 +323,8 @@
     </footer>
 
     <!-- JS Scripts -->
-    <script src="contact.js?v=2"></script>
+    <script src="showcase.js?v=1"></script>
+    <script src="contact.js?v=3"></script>
     <script src="mobile-nav.js?v=2"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
@@ -958,7 +959,11 @@
                     
                     // Render fresh data
                     populateSections(data);
-                    if (['#certifications','#projects','#internships','#experience'].includes(location.hash)) {
+                    setupShowcase('internships', '.intern-card');
+                    setupShowcase('projects', '.project-card, .upcoming-card');
+                    setupShowcase('certifications', '.cert-card');
+                    window.AOS?.refreshHard();
+                    if (['#certifications','#projects','#internships','#experience','#contact'].includes(location.hash)) {
                         document.querySelector(location.hash).scrollIntoView({ behavior: 'instant' });
                     }
                     
