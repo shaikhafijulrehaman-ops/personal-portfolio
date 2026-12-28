@@ -1,6 +1,6 @@
 // admin-js/media-picker.js
 import { apiRequest, showToast } from './api.js';
-import { updateSelectorPreview } from './modules.js';
+import { updateSelectorPreview } from './modules.js?v=2';
 
 let currentPickerTarget = null;
 let pickerCurrentFolder = '';
@@ -279,6 +279,7 @@ window.insertPickerAsset = () => {
         return;
     }
     updateSelectorPreview(currentPickerTarget, selectedPickerAsset.url);
+    document.getElementById(currentPickerTarget)?.dispatchEvent(new Event('change', { bubbles: true }));
     closeMediaPicker();
     showToast("Asset selected!", "success");
 };
@@ -316,7 +317,7 @@ window.replacePickerAssetFile = async (file) => {
     formData.append('targetPath', selectedPickerAsset.name);
     
     try {
-        await apiRequest('/api/media/upload?replace=true', {
+        await apiRequest(`/api/media/replace/${encodeURIComponent(selectedPickerAsset.name)}`, {
             method: 'POST',
             body: formData
         });
@@ -335,11 +336,11 @@ window.deletePickerAsset = async () => {
         const usages = usageRes.usages || [];
         let msg = `Are you sure you want to delete "${selectedPickerAsset.name}"?`;
         if (usages.length > 0) {
-            msg = `This image is currently being used in ${usages.length} sections (${usages.join(', ')}). Deleting it from the Media Manager will not affect the existing website because those sections already have their own saved reference. Do you still want to remove it from the Media Library?`;
+            msg = `This image is currently being used in ${usages.length} sections (${usages.join(', ')}). Deleting this file may break those links. Do you still want to remove it from the Media Library?`;
         }
         if (!confirm(msg)) return;
         
-        const path = pickerCurrentFolder ? `${pickerCurrentFolder}/${selectedPickerAsset.name}` : selectedPickerAsset.name;
+        const path = selectedPickerAsset.name;
         await apiRequest(`/api/media/${encodeURIComponent(path)}`, {
             method: 'DELETE'
         });

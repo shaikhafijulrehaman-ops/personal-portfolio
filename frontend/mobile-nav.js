@@ -18,7 +18,7 @@
             if (!res.ok) throw new Error("Failed to load Mobile Navigation settings");
             navSettings = await res.json();
             
-            if (!navSettings || !navSettings.is_enabled) {
+            if (!navSettings?.is_enabled || navSettings.is_fab_enabled === false || !navSettings.menu_items?.some(item => item.is_enabled) || window.innerWidth > 768 || fabContainer) {
                 return;
             }
 
@@ -52,17 +52,18 @@
             ? `bottom: max(20px, env(safe-area-inset-bottom)) !important; right: 20px !important; left: auto !important; top: auto !important;` 
             : `bottom: max(20px, env(safe-area-inset-bottom)) !important; left: 20px !important; right: auto !important; top: auto !important;`;
  
+        const size = Math.min(100, Math.max(40, Number(navSettings.button_size) || 60));
         style.innerHTML = `
             /* FAB Trigger Styles */
             .mobile-nav-fab {
                 position: fixed !important;
                 ${positionStyles}
-                width: 60px !important;
-                height: 60px !important;
+                width: ${size}px !important;
+                height: ${size}px !important;
                 border-radius: 50% !important;
                 background: ${navSettings.bg_color || 'linear-gradient(135deg, #3b82f6, #1d4ed8)'} !important;
                 border: ${navSettings.border_style || '1px solid rgba(255, 255, 255, 0.2)'} !important;
-                box-shadow: 0 0 15px rgba(59, 130, 246, 0.5) !important;
+                box-shadow: ${navSettings.shadow_style || '0 0 15px rgba(59, 130, 246, 0.5)'} !important;
                 color: #ffffff !important;
                 font-size: 22px !important;
                 display: flex !important;
@@ -220,6 +221,7 @@
 
         // Render FAB trigger button
         fabContainer = document.createElement('button');
+        fabContainer.setAttribute('aria-label', 'Navigation menu');
         fabContainer.className = `mobile-nav-fab ${navSettings.animation_type === 'pulse' ? 'animate-pulse' : ''}`;
         
         if (navSettings.custom_image_url) {
@@ -263,7 +265,7 @@
 
                 if (item.target_type === 'scroll') {
                     e.preventDefault();
-                    const targetEl = document.querySelector(item.url);
+                    const targetEl = document.getElementById(item.url.replace(/^#/, ''));
                     if (targetEl) {
                         targetEl.scrollIntoView({ behavior: 'smooth' });
                     }

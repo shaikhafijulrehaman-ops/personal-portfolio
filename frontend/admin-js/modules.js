@@ -1,6 +1,6 @@
 // admin-js/modules.js
 import { apiRequest, showToast } from './api.js';
-import { openMediaPicker } from './media-picker.js';
+import { openMediaPicker } from './media-picker.js?v=2';
 
 // ==========================================
 // Reusable Premium Confirmation Dialog Helper
@@ -113,6 +113,7 @@ window.openProjectModal = () => {
     document.getElementById('project-id').value = "";
     document.getElementById('project-form').reset();
     updateSelectorPreview('project-image', '');
+    window.toggleProjectFields();
     document.getElementById('project-modal').classList.add('active');
     toggleBodyScrollLock();
 };
@@ -165,6 +166,7 @@ window.openUXIProjectModal = () => {
     document.getElementById('uxi-project-id').value = "";
     document.getElementById('uxi-project-form').reset();
     updateSelectorPreview('uxi-project-image', '');
+    window.toggleUXIProjectFields();
     document.getElementById('uxi-project-modal').classList.add('active');
     toggleBodyScrollLock();
 };
@@ -186,7 +188,7 @@ window.editSkill = async (id) => {
             document.getElementById('skill-id').value = skill._id;
             document.getElementById('skill-name').value = skill.name || '';
             document.getElementById('skill-category').value = skill.category || 'Frontend';
-            document.getElementById('skill-icon-class').value = skill.icon_class || '';
+            document.getElementById('skill-icon').value = skill.icon_class || '';
             document.getElementById('skill-color').value = skill.color || '#3b82f6';
             document.getElementById('skill-visible').checked = !!skill.is_visible;
             document.getElementById('skill-modal').classList.add('active');
@@ -247,7 +249,8 @@ window.editProject = async (id) => {
             document.getElementById('project-featured').checked = !!data.is_featured;
             
             document.getElementById('project-modal-title').textContent = "Edit Project";
-            document.getElementById('project-modal').classList.add('active');
+            window.toggleProjectFields();
+    document.getElementById('project-modal').classList.add('active');
             toggleBodyScrollLock();
         }
     } catch (e) {
@@ -269,6 +272,7 @@ window.duplicateProject = async (id) => {
                 ...data,
                 name: `${data.name} (Copy)`
             };
+            delete copy.id;
             delete copy._id;
             delete copy.__v;
             await apiRequest('/api/projects', { method: 'POST', body: copy });
@@ -430,7 +434,8 @@ window.editUXIProject = async (id) => {
             document.getElementById('uxi-project-expected-features').value = data.expected_features ? data.expected_features.join(', ') : '';
             
             document.getElementById('uxi-project-modal-title').textContent = "Edit UXI Project";
-            document.getElementById('uxi-project-modal').classList.add('active');
+            window.toggleUXIProjectFields();
+    document.getElementById('uxi-project-modal').classList.add('active');
             toggleBodyScrollLock();
         }
     } catch (e) {
@@ -470,7 +475,7 @@ window.editMobileFABMenuItem = async (id) => {
             document.getElementById('mobilenav-item-icon').value = data.icon_class || '';
             document.getElementById('mobilenav-item-url').value = data.url || '';
             document.getElementById('mobilenav-item-target').value = data.target_type || 'scroll';
-            document.getElementById('mobilenav-item-enabled').checked = !!data.is_active;
+            document.getElementById('mobilenav-item-enabled').checked = !!data.is_enabled;
             
             document.getElementById('mobilenav-item-modal-title').textContent = "Edit Navigation Menu Item";
             document.getElementById('mobilenav-item-modal').classList.add('active');
@@ -507,47 +512,27 @@ export const lazyLoaders = {
     // MODULE: Hero
     // ------------------------------------------
     hero: async () => {
-        const data = await apiRequest('/api/hero');
-        if (data) {
-            document.getElementById('hero-name').value = data.name || '';
-            document.getElementById('hero-tagline').value = data.tagline || '';
-            document.getElementById('hero-bio').value = data.bio || '';
-            updateSelectorPreview('hero-bg-image', data.bg_image_url || '');
-            updateSelectorPreview('hero-profile-image', data.profile_image_url || '');
-            
-            setupFormAutosave('hero-form', '/api/hero', () => ({
-                name: document.getElementById('hero-name').value,
-                tagline: document.getElementById('hero-tagline').value,
-                bio: document.getElementById('hero-bio').value,
-                bg_image_url: document.getElementById('hero-bg-image').value,
-                profile_image_url: document.getElementById('hero-profile-image').value
-            }));
-        }
+        await bindFields('hero', '/api/hero', {
+            name: 'name', tagline: 'tagline', description: 'description', avatar_url: 'avatar',
+            background_type: 'bg-type', background_url: 'bg', video_path: 'video',
+            overlay_color: 'overlay-color', overlay_opacity: 'overlay-opacity-range',
+            brightness: 'brightness', contrast: 'contrast', blur: 'blur'
+        });
+        const opacity = field('hero-overlay-opacity');
+        opacity.value = field('hero-overlay-opacity-range').value;
+        if (!opacity.value) opacity.value = 'custom';
+        window.syncColorPickerVal();
+        window.handleOverlayOpacityChange();
+        window.toggleHeroBgTypeFields();
     },
 
-    // ------------------------------------------
-    // MODULE: About
-    // ------------------------------------------
     about: async () => {
-        const data = await apiRequest('/api/about');
-        if (data) {
-            document.getElementById('about-bio').value = data.bio || '';
-            document.getElementById('about-cgpa').value = data.cgpa || '';
-            document.getElementById('about-btech-year').value = data.btech_year || '';
-            document.getElementById('about-active-hours').value = data.active_hours_coding || '';
-            
-            setupFormAutosave('about-form', '/api/about', () => ({
-                bio: document.getElementById('about-bio').value,
-                cgpa: Number(document.getElementById('about-cgpa').value),
-                btech_year: document.getElementById('about-btech-year').value,
-                active_hours_coding: Number(document.getElementById('about-active-hours').value)
-            }));
-        }
+        await bindFields('about', '/api/about', {
+            title: 'title', college: 'college', degree: 'degree', current_year: 'year',
+            cgpa: 'cgpa', location: 'location', image_url: 'image', description: 'description'
+        });
     },
 
-    // ------------------------------------------
-    // MODULE: Skills
-    // ------------------------------------------
     skills: async () => {
         const skills = await apiRequest('/api/skills');
         const tbody = document.getElementById('skills-table-body');
@@ -722,15 +707,16 @@ export const lazyLoaders = {
         const seo = await apiRequest('/api/seo');
         if (seo) {
             document.getElementById('seo-title').value = seo.title || '';
-            document.getElementById('seo-desc').value = seo.description || '';
+            document.getElementById('seo-description').value = seo.description || '';
             document.getElementById('seo-keywords').value = seo.keywords || '';
-            updateSelectorPreview('seo-og-image', seo.image_url || '');
+            updateSelectorPreview('seo-image', seo.image_url || '');
+            updateSelectorPreview('seo-favicon', seo.favicon_url || '');
             
             setupFormAutosave('seo-form', '/api/seo', () => ({
                 title: document.getElementById('seo-title').value,
-                description: document.getElementById('seo-desc').value,
+                description: document.getElementById('seo-description').value,
                 keywords: document.getElementById('seo-keywords').value,
-                image_url: document.getElementById('seo-og-image').value
+                image_url: field('seo-image').value, favicon_url: field('seo-favicon').value
             }));
         }
     },
@@ -799,7 +785,7 @@ export const lazyLoaders = {
     // MODULE: Resume
     // ------------------------------------------
     resume: async () => {
-        const settings = await apiRequest('/api/settings');
+        const settings = await apiRequest('/api/hero');
         const preview = document.getElementById('resume-pdf-preview');
         if (settings && settings.resume_url) {
             preview.innerHTML = `
@@ -904,20 +890,14 @@ export const lazyLoaders = {
     // MODULE: Mobile Navigation Settings
     // ------------------------------------------
     mobilenav: async () => {
-        const header = await apiRequest('/api/mobilenav/header');
-        if (header) {
-            document.getElementById('mobile-header-title').value = header.mobile_brand_title || '';
-            document.getElementById('mobile-header-subtitle').value = header.mobile_brand_subtitle || '';
-            
-            setupFormAutosave('mobile-header-settings-form', '/api/mobilenav/header', () => ({
-                mobile_brand_title: document.getElementById('mobile-header-title').value,
-                mobile_brand_subtitle: document.getElementById('mobile-header-subtitle').value
-            }));
-        }
-        
-        // Load FAB items
-        const fab = await apiRequest('/api/mobilenav/fab');
-        const fabBody = document.getElementById('mobile-fab-menu-table-body');
+        const nav = await bindFields('mobilenav', '/api/settings/mobile-nav', {
+            is_enabled: 'enabled', is_fab_enabled: 'fab-enabled', icon_class: 'icon-class',
+            custom_image_url: 'custom-image', button_size: 'size', position: 'position',
+            bg_color: 'bg-color', border_style: 'border', shadow_style: 'shadow', animation_type: 'animation'
+        }, 'mobilenav-settings-form');
+        const fab = nav.menu_items || [];
+        field('btn-add-mobilenav-item').onclick = window.openMobileNavItemModal;
+        const fabBody = document.getElementById('mobilenav-items-table-body');
         fabBody.innerHTML = '';
         fab.forEach(f => {
             const tr = document.createElement('tr');
@@ -927,7 +907,7 @@ export const lazyLoaders = {
                 <td><strong>${f.label}</strong></td>
                 <td><i class="${f.icon_class}"></i></td>
                 <td><a href="${f.url}" target="_blank" style="color:var(--accent);">${f.url}</a></td>
-                <td>${f.is_active ? '<span class="badge-status badge-published">Active</span>' : '<span class="badge-status badge-draft">Inactive</span>'}</td>
+                <td>${f.is_enabled ? '<span class="badge-status badge-published">Active</span>' : '<span class="badge-status badge-draft">Inactive</span>'}</td>
                 <td class="actions-cell">
                     <button class="btn-icon edit-btn" onclick="editMobileFABMenuItem('${f._id}')"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn-icon delete-btn" onclick="deleteMobileFABMenuItem('${f._id}')"><i class="fa-solid fa-trash"></i></button>
@@ -935,7 +915,7 @@ export const lazyLoaders = {
             `;
             fabBody.appendChild(tr);
         });
-        setupSortable('mobile-fab-menu-table-body', '/api/mobilenav/fab/reorder');
+        setupSortable('mobilenav-items-table-body', '/api/mobilenav/fab/reorder');
     },
 
     // ------------------------------------------
@@ -1031,7 +1011,7 @@ window.loadActivityLogs = loadActivityLogs;
 // ==========================================
 function setupSortable(tbodyId, reorderUrl) {
     const el = document.getElementById(tbodyId);
-    if (!el) return;
+    if (!el || !window.Sortable) return;
     
     if (el._sortableInstance) {
         el._sortableInstance.destroy();
@@ -1369,10 +1349,10 @@ window.deleteMediaFile = async (name) => {
         const usages = usageRes.usages || [];
         let msg = `Are you sure you want to delete "${name}" from the media gallery?`;
         if (usages.length > 0) {
-            msg = `This image is currently being used in ${usages.length} sections (${usages.join(', ')}). Deleting it from the Media Manager will not affect the existing website because those sections already have their own saved reference. Do you still want to remove it from the Media Library?`;
+            msg = `This image is currently being used in ${usages.length} sections (${usages.join(', ')}). Deleting this file may break those links. Do you still want to remove it from the Media Library?`;
         }
         confirmAction("Delete File?", msg, async () => {
-            const path = currentMediaFolder ? `${currentMediaFolder}/${name}` : name;
+            const path = name;
             const res = await apiRequest(`/api/media/${encodeURIComponent(path)}`, { method: 'DELETE' });
             if (res.success) {
                 showToast("File removed from library.", "success");
@@ -1416,11 +1396,10 @@ window.createNewFolder = async () => {
     const cleanName = folderName.replace(/[^a-zA-Z0-9_-]/g, '').trim();
     if (!cleanName) return alert("Invalid folder name.");
     
-    const path = currentMediaFolder ? `${currentMediaFolder}/${cleanName}` : cleanName;
     try {
         await apiRequest('/api/media/folder', {
             method: 'POST',
-            body: { folder: path }
+            body: { name: cleanName, parent: currentMediaFolder }
         });
         showToast("Folder created!", "success");
         renderMediaManager();
@@ -1625,7 +1604,7 @@ if (skillForm) {
         const id = document.getElementById('skill-id').value;
         const name = document.getElementById('skill-name').value.trim();
         const category = document.getElementById('skill-category').value;
-        const icon_class = document.getElementById('skill-icon-class').value.trim();
+        const icon_class = document.getElementById('skill-icon').value.trim();
         const color = document.getElementById('skill-color').value;
         const is_visible = document.getElementById('skill-visible').checked;
         
@@ -1866,7 +1845,7 @@ if (mobileItemForm) {
         const icon_class = document.getElementById('mobilenav-item-icon').value.trim();
         const url = document.getElementById('mobilenav-item-url').value.trim();
         const target_type = document.getElementById('mobilenav-item-target').value;
-        const is_active = document.getElementById('mobilenav-item-enabled').checked;
+        const is_enabled = document.getElementById('mobilenav-item-enabled').checked;
         
         const method = id ? 'PUT' : 'POST';
         const apiPath = id ? `/api/mobilenav/fab/${id}` : '/api/mobilenav/fab';
@@ -1874,7 +1853,7 @@ if (mobileItemForm) {
         try {
             await apiRequest(apiPath, {
                 method,
-                body: { label, description, icon_class, url, target_type, is_active }
+                body: { label, description, icon_class, url, target_type, is_enabled }
             });
             showToast(id ? "Navigation item updated successfully!" : "Navigation item added successfully!", "success");
             window.closeMobileNavItemModal();
@@ -1897,10 +1876,7 @@ window.toggleBackgroundHeroFields = () => {
 
 window.removeSelectedImage = (targetId) => {
     updateSelectorPreview(targetId, '');
-    const form = document.getElementById('backgrounds-form');
-    if (form) {
-        form.dispatchEvent(new Event('input'));
-    }
+    document.getElementById(targetId)?.dispatchEvent(new Event('change', { bubbles: true }));
 };
 
 window.handleDirectFaviconUpload = async (inputEl, targetId) => {
@@ -1933,3 +1909,66 @@ window.handleDirectFaviconUpload = async (inputEl, targetId) => {
         showToast(`Upload failed: ${err.message}`, "error");
     }
 };
+
+
+const field = id => document.getElementById(id);
+async function bindFields(prefix, endpoint, mapping, formId = prefix + '-form') {
+    const data = await apiRequest(endpoint);
+    const fields = Object.entries(mapping).map(([key, suffix]) => {
+        const input = field(prefix + '-' + suffix);
+        if (input.type === 'hidden') updateSelectorPreview(input.id, data[key] || '');
+        else if (input.type === 'checkbox') input.checked = !!data[key];
+        else input.value = data[key] ?? input.value;
+        return [key, input];
+    });
+    setupFormAutosave(formId, endpoint, () => Object.fromEntries(fields.map(([key, input]) =>
+        [key, input.type === 'checkbox' ? input.checked :
+            ['range', 'number'].includes(input.type) ? input.valueAsNumber : input.value]
+    )));
+    return data;
+}
+
+function toggleStatusFields(prefix) {
+    const status = field(prefix + 'project-status').value.toLowerCase();
+    for (const type of ['completed', 'upcoming']) {
+        document.querySelectorAll('.' + prefix + type + '-only-field').forEach(el => {
+            el.style.display = type === status ? '' : 'none';
+        });
+    }
+}
+window.toggleProjectFields = () => toggleStatusFields('');
+window.toggleUXIProjectFields = () => toggleStatusFields('uxi-');
+window.openCreateFolderModal = window.createNewFolder;
+window.updateHeroLivePreview = () => {
+    const value = name => field('hero-' + name).value;
+    const backdrop = field('hero-preview-backdrop');
+    const overlay = field('hero-preview-overlay');
+    field('hero-preview-title').textContent = value('name');
+    field('hero-preview-desc').textContent = value('description');
+    backdrop.style.background = 'center / cover url("' + value('bg') + '")';
+    backdrop.style.filter = 'brightness(' + value('brightness') + '%) contrast(' + value('contrast') + '%) blur(' + value('blur') + 'px)';
+    overlay.style.backgroundColor = value('overlay-color');
+    overlay.style.opacity = value('overlay-opacity-range');
+    field('hero-overlay-opacity-val').textContent = Math.round(100 * value('overlay-opacity-range')) + '%';
+};
+window.toggleHeroBgTypeFields = () => {
+    const video = field('hero-bg-type').value === 'video';
+    field('hero-bg-video-group').style.display = video ? '' : 'none';
+    field('hero-bg-image-group').style.display = video ? 'none' : '';
+    window.updateHeroLivePreview();
+};
+window.syncColorPickerVal = () => {
+    field('hero-overlay-color-hex').value = field('hero-overlay-color').value;
+    window.updateHeroLivePreview();
+};
+window.syncColorPickerHex = () => {
+    field('hero-overlay-color').value = field('hero-overlay-color-hex').value;
+    window.updateHeroLivePreview();
+};
+window.handleOverlayOpacityChange = () => {
+    const opacity = field('hero-overlay-opacity').value;
+    field('hero-overlay-opacity-slider-group').style.display = opacity === 'custom' ? '' : 'none';
+    if (opacity !== 'custom') field('hero-overlay-opacity-range').value = opacity;
+    window.updateHeroLivePreview();
+};
+field('hero-form').addEventListener('change', window.updateHeroLivePreview);

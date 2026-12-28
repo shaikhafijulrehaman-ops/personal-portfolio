@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shaik Hafijulrehaman | AI/ML Student & Full Stack Developer</title>
-    <script src="config.js"></script>
+    <script src="config.js?v=2"></script>
     
     <!-- CSS Stylesheets -->
     <link rel="stylesheet" href="style.css">
@@ -48,7 +48,7 @@
                 <ul class="sco-ul">
                     <li><a href="https://github.com/shaikhafijulrehaman-ops" target="_blank" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
                     <li><a href="https://www.linkedin.com/in/shaik-hafijulrehaman-b78793358" target="_blank" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
-                    <li><a href="mailto:shaikhafizulrehaman@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+                    <li><a href="mailto:shaikhafijulrehaman@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
                 </ul>
             </div>
         </div>
@@ -76,7 +76,7 @@
                 </p> 
                 <div class="btn">
                     <a href="#projects"><i class="fa-solid fa-briefcase"></i> View Projects</a>
-                    <a href="resume.pdf" class="btn-secondary" target="_blank" download="Shaik Hafijul Rehaman — Resume.pdf"><i class="fa-solid fa-file-arrow-down"></i> Download Resume</a>
+                    <a id="resume-link" href="resume.pdf" class="btn-secondary" target="_blank" download="Shaik Hafijul Rehaman — Resume.pdf"><i class="fa-solid fa-file-arrow-down"></i> Download Resume</a>
                     <a href="#contact" class="btn-secondary"><i class="fa-solid fa-paper-plane"></i> Contact Me</a>
                     <a href="uxi.html" class="btn-uxi"><i class="fa-solid fa-rocket"></i> UXI-Unified eXperience Intelligence</a>
                 </div>
@@ -322,7 +322,7 @@
                     <p>Co-Founded by passionate developers building modern digital solutions.</p>
                 </div>
                 <div class="uxi-cta-action">
-                    <a href="javascript:void(0)" class="btn-primary btn-explore-uxi" style="pointer-events: none; opacity: 0.6; cursor: not-allowed;">
+                    <a href="uxi.html" class="btn-primary btn-explore-uxi">
                         Explore UXI <i class="fa-solid fa-arrow-right-long"></i>
                     </a>
                 </div>
@@ -337,7 +337,7 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
                         </svg>
-                        <span>shaikhafizulrehaman@gmail.com</span>
+                        <span>shaikhafijulrehaman@gmail.com</span>
                     </div>
                     <div class="contact-item">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -395,12 +395,12 @@
         <div class="footer-social">
             <a href="https://github.com/shaikhafijulrehaman-ops" target="_blank"><i class="fa-brands fa-github"></i></a>
             <a href="https://www.linkedin.com/in/shaik-hafijulrehaman-b78793358" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-            <a href="mailto:shaikhafizulrehaman@gmail.com"><i class="fa-solid fa-envelope"></i></a>
+            <a href="mailto:shaikhafijulrehaman@gmail.com"><i class="fa-solid fa-envelope"></i></a>
         </div>
     </footer>
 
     <!-- JS Scripts -->
-    <script src="mobile-nav.js"></script>
+    <script src="mobile-nav.js?v=2"></script>
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
@@ -408,7 +408,8 @@
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             // 1. Initialize AOS (Animate on Scroll)
-            AOS.init({
+            if (!window.AOS) document.querySelectorAll('[data-aos]').forEach(el => el.removeAttribute('data-aos'));
+            window.AOS?.init({
                 once: true,
                 duration: 800,
                 easing: 'ease-in-out'
@@ -491,7 +492,7 @@
 
             async function loadDynamicPortfolio() {
                 // Initialize default typing animation (fallback version)
-                let typedInstance = new Typed('.typing-text', {
+                let typedInstance = window.Typed && new Typed('.typing-text', {
                     strings: ['AI-powered applications.', 'modern web experiences.', 'scalable digital solutions.'],
                     typeSpeed: 60,
                     backSpeed: 40,
@@ -499,7 +500,7 @@
                 });
 
                 // Default Tilt
-                VanillaTilt.init(document.querySelectorAll(".project-card"), {
+                window.VanillaTilt?.init(document.querySelectorAll(".project-card"), {
                     max: 10,
                     speed: 400,
                     glare: true,
@@ -519,7 +520,12 @@
                     const socialsRes = data.socials;
                     const seoRes = data.seo;
                     const settingsRes = data.settings;
-                    const bgRes = data.backgrounds;
+                    const bgRes = { ...data.backgrounds };
+                    if (!bgRes.hero_bg_image && !bgRes.hero_bg_video && (heroRes?.background_url || heroRes?.video_path)) {
+                        Object.assign(bgRes, { hero_bg_image: heroRes.background_url, hero_bg_video: heroRes.video_path,
+                            hero_bg_type: heroRes.background_type, hero_overlay_enable: true,
+                            hero_overlay_color: heroRes.overlay_color, hero_overlay_opacity: heroRes.overlay_opacity * 100 });
+                    }
 
                     // 1. Populate Hero
                     if (heroRes && heroRes.name) {
@@ -529,7 +535,7 @@
                             document.querySelector('#hero-avatar').src = optimizeImageUrl(heroRes.avatar_url, 400);
                         }
                         if (heroRes.resume_url) {
-                            document.querySelector('a[href="resume.pdf"]').href = heroRes.resume_url;
+                            document.getElementById('resume-link').href = heroRes.resume_url;
                         }
                         
                         // Backgrounds and backdrop settings
@@ -539,6 +545,7 @@
                         
                         if (mediaWrapper && overlayEl && bgRes) {
                             mediaWrapper.innerHTML = '';
+                            mediaWrapper.style.filter = `brightness(${heroRes.brightness ?? 100}%) contrast(${heroRes.contrast ?? 100}%) blur(${heroRes.blur ?? 0}px)`;
                             const bgType = bgRes.hero_bg_type || 'image';
                             const hasVideo = bgType === 'video' && bgRes.hero_bg_video;
                             const hasImage = bgRes.hero_bg_image;
@@ -668,7 +675,7 @@
                         if (heroRes.tagline) {
                             if (typedInstance) typedInstance.destroy();
                             const taglines = heroRes.tagline.split('|').map(s => s.trim());
-                            typedInstance = new Typed('.typing-text', {
+                            typedInstance = window.Typed && new Typed('.typing-text', {
                                 strings: taglines,
                                 typeSpeed: 60,
                                 backSpeed: 40,
@@ -789,10 +796,8 @@
                                         <div class="project-tech">${techTags}</div>
                                         ${dateHtml}
                                         <div class="project-actions">
-                                            <a href="${p.live_link || '#'}" class="btn-demo" target="_blank">Live Demo</a>
-                                            <a href="${p.github_link || '#'}" class="btn-github" target="_blank">
-                                                <i class="fa-brands fa-github"></i> GitHub
-                                            </a>
+                                            ${projectLink(p.live_link, 'btn-demo', 'Live Demo')}
+                                            ${projectLink(p.github_link, 'btn-github', '<i class="fa-brands fa-github"></i> GitHub')}
                                         </div>
                                     </div>
                                 `;
@@ -861,7 +866,7 @@
                             upcomingGrid.innerHTML = `<div class="no-projects" style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 30px;">No upcoming projects found.</div>`;
                         }
 
-                        VanillaTilt.init(document.querySelectorAll(".project-card, .upcoming-card"), {
+                        window.VanillaTilt?.init(document.querySelectorAll(".project-card, .upcoming-card"), {
                             max: 10,
                             speed: 400,
                             glare: true,
@@ -940,6 +945,8 @@
 
                     // 7. Populate Contact Info
                     if (contactRes && contactRes.email) {
+                        document.querySelectorAll('a[href^="mailto:"]').forEach(a => a.href = 'mailto:' + contactRes.email);
+                        document.getElementById('contact-form').action = 'https://formsubmit.co/' + encodeURIComponent(contactRes.email).replace('%40', '@');
                         document.querySelector('.contact-item:nth-child(1) span').innerText = contactRes.email;
                         document.querySelector('.contact-item:nth-child(2) span').innerText = contactRes.phone;
                         document.querySelector('.contact-item:nth-child(3) span').innerText = contactRes.location;
@@ -978,7 +985,7 @@
                                 ogImg.setAttribute('property', 'og:image');
                                 document.head.appendChild(ogImg);
                             }
-                            ogImg.content = window.location.origin + seoRes.image_url;
+                            ogImg.content = new URL(seoRes.image_url, location.href).href;
                         }
                     }
                 };
@@ -996,7 +1003,9 @@
 
                 try {
                     // Fetch all portfolio data in a single optimized request
-                    const data = await fetch('/api/portfolio/all').then(res => res.json());
+                    const response = await fetch('/api/portfolio/all');
+                    if (!response.ok) throw new Error('Portfolio is unavailable');
+                    const data = await response.json();
                     
                     // Render fresh data
                     populateSections(data);
@@ -1352,7 +1361,7 @@
             downloadBtn.href = cert.image_url;
             downloadBtn.setAttribute('download', `${cert.title.replace(/\s+/g, '_')}_Certificate.png`);
             
-            originalBtn.href = cert.credential_link || '#';
+            originalBtn.href = cert.credential_link && cert.credential_link !== '#' ? cert.credential_link : cert.image_url;
             if (cert.credential_link && cert.credential_link !== '#') {
                 originalBtn.style.display = 'inline-flex';
             } else {

@@ -83,3 +83,20 @@ function transformUploadPaths(obj) {
   }
   return obj;
 }
+
+function projectLink(value, className, label) {
+  if (!value || !value.trim() || value.trim().startsWith('#')) return '';
+  try {
+    const url = new URL(value.trim(), location.href);
+    if (!['https:', 'http:'].includes(url.protocol)) return '';
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.className = className;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.innerHTML = label;
+    return link.outerHTML;
+  } catch {
+    return '';
+  }
+}

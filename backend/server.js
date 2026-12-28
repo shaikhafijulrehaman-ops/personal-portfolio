@@ -2,27 +2,26 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const { createClient } = require('@supabase/supabase-js');
 
 // Initialize Supabase Clients
 if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     console.error("CRITICAL ERROR: Supabase environment variables (SUPABASE_URL, SUPABASE_KEY, SUPABASE_SERVICE_ROLE_KEY) are missing!");
-    process.exit(1);
+    throw new Error("Missing Supabase configuration");
 }
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+const clientOptions = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, clientOptions);
+function authClient() {
+    return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY, clientOptions).auth;
+}
 const supabaseAdmin = supabase;
 
 console.log("Supabase Admin client initialized successfully!");
 
 // Initialize Cloudinary
 const cloudinary = require('cloudinary').v2;
-
-if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
-    console.error("CRITICAL ERROR: Cloudinary environment variables (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) are missing!");
-    process.exit(1);
-}
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -72,7 +71,7 @@ const PORT = process.env.PORT || 8000;
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '4mb' }));
 
 // Backward Compatibility and Read-Only Stripping Middleware
 app.use((req, res, next) => {
@@ -92,7 +91,7 @@ app.use((req, res, next) => {
     // 2. Intercept response JSON to map UUID "id" to Mongoose style "_id"
     const originalJson = res.json;
     res.json = function (data) {
-        if (data && typeof data === 'object') {
+        if (req.path !== '/api/admin/export' && data && typeof data === 'object') {
             const addUnderscoreId = (obj) => {
                 if (obj && typeof obj === 'object') {
                     if (obj.id && !obj._id) {
@@ -142,7 +141,7 @@ async function authenticateToken(req, res, next) {
     if (!token) return res.status(401).json({ error: 'Access token missing' });
 
     try {
-        const { data: { user }, error } = await supabase.auth.getUser(token);
+        const { data: { user }, error } = await authClient().getUser(token);
         if (error || !user) {
             return res.status(403).json({ error: 'Token invalid or expired' });
         }
@@ -154,6 +153,7 @@ async function authenticateToken(req, res, next) {
             .eq('id', user.id)
             .single();
 
+        if (!adminUser) return res.status(403).json({ error: 'Admin access required' });
         req.user = {
             id: user.id,
             email: user.email,
@@ -168,12 +168,13 @@ async function authenticateToken(req, res, next) {
 
 // Helper to get or create settings rows
 async function getSettingsValue(key, defaultValue = {}) {
-    const { data } = await supabaseAdmin.from('settings').select('value').eq('key', key).single();
+    const { data, error } = await supabaseAdmin.from('settings').select('value').eq('key', key).maybeSingle();
+    if (error) throw error;
     return data ? data.value : defaultValue;
 }
 
 async function setSettingsValue(key, value) {
-    await supabaseAdmin.from('settings').upsert({ key, value });
+    await supabaseAdmin.from('settings').upsert({ key, value }, { onConflict: 'key' }).throwOnError();
 }
 
 // ==========================================
@@ -182,8 +183,8 @@ async function setSettingsValue(key, value) {
 
 // POST Admin Login
 app.post('/api/auth/login', async (req, res) => {
-    const { username, password } = req.body;
-    if (!username || !password) {
+    const { username, password } = req.body || {};
+    if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
         return res.status(400).json({ error: 'Username and password required' });
     }
 
@@ -205,7 +206,7 @@ app.post('/api/auth/login', async (req, res) => {
         }
 
         // Authenticate with Supabase Auth
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await authClient().signInWithPassword({
             email: userEmail,
             password
         });
@@ -214,6 +215,10 @@ app.post('/api/auth/login', async (req, res) => {
             return res.status(401).json({ error: error.message });
         }
 
+        const { data: member, error: lookupError } = await supabaseAdmin.from('admin_users')
+            .select('id').eq('id', data.user.id).maybeSingle();
+        if (lookupError) throw lookupError;
+        if (!member) return res.status(403).json({ error: 'Admin access required' });
         await logActivity('Login', `Administrator logged in: ${username}`, req);
         res.json({ token: data.session.access_token });
     } catch (err) {
@@ -256,15 +261,14 @@ app.post('/api/admin/settings', authenticateToken, async (req, res) => {
             username: username || req.user.username,
             recovery_email: recovery_email || req.user.email,
             session_timeout: session_timeout || 30
-        });
+        }).throwOnError();
 
-        // Update profiles record
-        await supabaseAdmin.from('profiles').upsert({
+        if (profile_name !== undefined || profile_image_url !== undefined || theme !== undefined) await supabaseAdmin.from('profiles').upsert({
             id: req.user.id,
             profile_name: profile_name || '',
             profile_image_url: profile_image_url || '',
             theme: theme || 'dark'
-        });
+        }).throwOnError();
 
         // Update password if provided
         if (password) {
@@ -292,7 +296,7 @@ app.post('/api/admin/settings', authenticateToken, async (req, res) => {
 // POST Logout
 app.post('/api/admin/logout-all', authenticateToken, async (req, res) => {
     try {
-        const { error } = await supabase.auth.signOut();
+        const { error } = await supabaseAdmin.auth.admin.signOut(req.headers.authorization.split(' ')[1], 'global');
         if (error) throw error;
         await logActivity('Login', 'Logged out session', req);
         res.json({ success: true });
@@ -348,6 +352,8 @@ app.get('/api/portfolio/all', async (req, res) => {
             supabase.from('settings').select('value').eq('key', 'background_settings').maybeSingle()
         ]);
 
+        const failed = [hero, about, skills, projects, timeline, certificates, contact, socials, seo, backgrounds].find(result => result.error);
+        if (failed) throw failed.error;
         res.json({
             hero: hero.data || null,
             about: about.data || null,
@@ -482,20 +488,21 @@ app.get('/api/skills/:id', async (req, res) => {
 
 app.post('/api/skills', authenticateToken, async (req, res) => {
     try {
-        const { error } = await supabase.from('skills').insert(req.body);
+        const { data, error } = await supabase.from('skills').insert(req.body).select('id').single();
         if (error) throw error;
         await logActivity('Skills', `Added skill: ${req.body.name}`, req);
-        res.json({ success: true });
+        res.json({ success: true, id: data.id });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 });
 
 app.put('/api/skills/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body;
+    const orders = req.body.orders ?? req.body;
+    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
     try {
         for (const [index, id] of orders.entries()) {
-            await supabase.from('skills').update({ display_order: index }).eq('id', id);
+            await supabase.from('skills').update({ display_order: index }).eq('id', id).throwOnError();
         }
         res.json({ success: true });
     } catch (err) {
@@ -560,10 +567,11 @@ app.post('/api/projects', authenticateToken, async (req, res) => {
 });
 
 app.put('/api/projects/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body;
+    const orders = req.body.orders ?? req.body;
+    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
     try {
         for (const [index, id] of orders.entries()) {
-            await supabase.from('projects').update({ display_order: index }).eq('id', id);
+            await supabase.from('projects').update({ display_order: index }).eq('id', id).throwOnError();
         }
         res.json({ success: true });
     } catch (err) {
@@ -628,10 +636,11 @@ app.post('/api/timeline', authenticateToken, async (req, res) => {
 });
 
 app.put('/api/timeline/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body;
+    const orders = req.body.orders ?? req.body;
+    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
     try {
         for (const [index, id] of orders.entries()) {
-            await supabase.from('timeline').update({ display_order: index }).eq('id', id);
+            await supabase.from('timeline').update({ display_order: index }).eq('id', id).throwOnError();
         }
         res.json({ success: true });
     } catch (err) {
@@ -696,10 +705,11 @@ app.post('/api/certificates', authenticateToken, async (req, res) => {
 });
 
 app.put('/api/certificates/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body;
+    const orders = req.body.orders ?? req.body;
+    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
     try {
         for (const [index, id] of orders.entries()) {
-            await supabase.from('certificates').update({ display_order: index }).eq('id', id);
+            await supabase.from('certificates').update({ display_order: index }).eq('id', id).throwOnError();
         }
         res.json({ success: true });
     } catch (err) {
@@ -889,7 +899,8 @@ app.get('/api/settings/mobile-nav', async (req, res) => {
 
 app.post('/api/settings/mobile-nav', authenticateToken, async (req, res) => {
     try {
-        await setSettingsValue('mobile_navigation_settings', req.body);
+        const previous = await getSettingsValue('mobile_navigation_settings');
+        await setSettingsValue('mobile_navigation_settings', { ...previous, ...req.body, menu_items: previous.menu_items || [] });
         await logActivity('MobileNav', 'Updated Mobile navbar coordinates settings', req);
         res.json({ success: true });
     } catch (err) {
@@ -1026,12 +1037,12 @@ app.get('/api/media', authenticateToken, async (req, res) => {
             query = query.or('name.ilike.%.mp4,name.ilike.%.webm,name.ilike.%.ogg,name.ilike.%.mov');
         }
 
-        if (sort === 'newest') {
+        if (sort === 'newest' || sort === 'date-desc') {
             query = query.order('mtime', { ascending: false });
-        } else if (sort === 'oldest') {
+        } else if (sort === 'oldest' || sort === 'date-asc') {
             query = query.order('mtime', { ascending: true });
-        } else if (sort === 'alphabetical') {
-            query = query.order('name', { ascending: true });
+        } else if (['alphabetical', 'name-asc', 'name-desc'].includes(sort)) {
+            query = query.order('name', { ascending: sort !== 'name-desc' });
         }
 
         // Apply pagination
@@ -1051,8 +1062,7 @@ app.get('/api/media', authenticateToken, async (req, res) => {
         // Fetch folders list
         const { data: allItems, error: allItemsErr } = await supabaseAdmin
             .from('media_library')
-            .select('folder')
-            .eq('is_deleted', false);
+            .select('folder');
             
         let folders = [];
         if (!allItemsErr && allItems) {
@@ -1064,7 +1074,7 @@ app.get('/api/media', authenticateToken, async (req, res) => {
         if (!search) {
             const subfolders = new Set();
             folders.forEach(f => {
-                if (f.startsWith(folder)) {
+                if (!folder || f.startsWith(folder + '/')) {
                     const relative = folder ? f.slice(folder.length + 1) : f;
                     if (relative) {
                         const firstPart = relative.split('/')[0];
@@ -1090,8 +1100,8 @@ app.get('/api/media', authenticateToken, async (req, res) => {
             total: totalItems,
             page,
             limit,
-            pages: Math.ceil(totalItems / limit),
-            list: [...finalDirs, ...filesList]
+            pages: Math.max(1, Math.ceil((count || 0) / limit)),
+            list: page === 1 ? [...finalDirs, ...filesList] : filesList
         });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -1167,7 +1177,7 @@ app.get('/api/media/usage', authenticateToken, async (req, res) => {
             .ilike('photo_url', regexTerm);
         if (team && team.length > 0) inUse.push('Team Members');
 
-        res.json({ inUse: inUse.length > 0, sections: inUse });
+        res.json({ inUse: inUse.length > 0, sections: inUse, usages: inUse });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -1344,7 +1354,7 @@ app.get('/api/uxi/general', async (req, res) => {
 
 app.post('/api/uxi/general', authenticateToken, async (req, res) => {
     try {
-        await setSettingsValue('uxi_general', req.body);
+        await setSettingsValue('uxi_general', { ...await getSettingsValue('uxi_general'), ...req.body });
         await logActivity('UXI', 'Updated UXI startup general settings details', req);
         res.json({ success: true });
     } catch (err) {
@@ -1387,10 +1397,11 @@ app.post('/api/uxi/team', authenticateToken, async (req, res) => {
 });
 
 app.put('/api/uxi/team/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body;
+    const orders = req.body.orders ?? req.body;
+    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
     try {
         for (const [index, id] of orders.entries()) {
-            await supabase.from('team_members').update({ display_order: index }).eq('id', id);
+            await supabase.from('team_members').update({ display_order: index }).eq('id', id).throwOnError();
         }
         res.json({ success: true });
     } catch (err) {
@@ -1455,10 +1466,11 @@ app.post('/api/uxi/projects', authenticateToken, async (req, res) => {
 });
 
 app.put('/api/uxi/projects/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body;
+    const orders = req.body.orders ?? req.body;
+    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
     try {
         for (const [index, id] of orders.entries()) {
-            await supabase.from('uxi_projects').update({ display_order: index }).eq('id', id);
+            await supabase.from('uxi_projects').update({ display_order: index }).eq('id', id).throwOnError();
         }
         res.json({ success: true });
     } catch (err) {
@@ -1495,11 +1507,13 @@ app.delete('/api/uxi/projects/:id', authenticateToken, async (req, res) => {
 // GET Database Export JSON Data
 app.get('/api/admin/export', authenticateToken, async (req, res) => {
     try {
-        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'admin_users', 'uxi_projects'];
+        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'uxi_projects'];
         const dump = {};
         
         for (const table of tables) {
-            const { data } = await supabaseAdmin.from(table).select('*');
+            const query = supabaseAdmin.from(table).select('*');
+            if (table === 'settings') query.neq('key', 'db_backups');
+            const { data } = await query.throwOnError();
             dump[table] = data || [];
         }
         
@@ -1513,17 +1527,7 @@ app.get('/api/admin/export', authenticateToken, async (req, res) => {
 app.post('/api/admin/import', authenticateToken, async (req, res) => {
     const data = req.body;
     try {
-        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'admin_users', 'uxi_projects'];
-        
-        for (const table of tables) {
-            if (data[table] && Array.from(data[table]).length > 0) {
-                // Wipe table and insert fresh data
-                await supabaseAdmin.from(table).delete().neq('id', '00000000-0000-0000-0000-000000000000');
-                const { error } = await supabaseAdmin.from(table).insert(data[table]);
-                if (error) throw error;
-            }
-        }
-
+        await supabaseAdmin.rpc('restore_portfolio', { snapshot: data }).throwOnError();
         await logActivity('Import', 'Restored database configurations from direct JSON import', req);
         res.json({ success: true });
     } catch (err) {
@@ -1544,11 +1548,13 @@ app.get('/api/admin/backups', authenticateToken, async (req, res) => {
 // POST create backup
 app.post('/api/admin/backup', authenticateToken, async (req, res) => {
     try {
-        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'admin_users', 'uxi_projects'];
+        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'uxi_projects'];
         const dump = {};
         
         for (const table of tables) {
-            const { data } = await supabaseAdmin.from(table).select('*');
+            const query = supabaseAdmin.from(table).select('*');
+            if (table === 'settings') query.neq('key', 'db_backups');
+            const { data } = await query.throwOnError();
             dump[table] = data || [];
         }
 
@@ -1576,17 +1582,7 @@ app.post('/api/admin/restore/:id', authenticateToken, async (req, res) => {
         const backup = backups.find(b => b.id === id);
         if (!backup) return res.status(404).json({ error: 'Backup not found' });
 
-        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'admin_users', 'uxi_projects'];
-        const data = backup.data;
-
-        for (const table of tables) {
-            if (data[table]) {
-                await supabaseAdmin.from(table).delete().neq('id', '00000000-0000-0000-0000-000000000000');
-                const { error } = await supabaseAdmin.from(table).insert(data[table]);
-                if (error) throw error;
-            }
-        }
-
+        await supabaseAdmin.rpc('restore_portfolio', { snapshot: backup.data }).throwOnError();
         await logActivity('Restore', `Restored database configuration from backup snapshot: ${id}`, req);
         res.json({ success: true });
     } catch (err) {
@@ -1700,6 +1696,27 @@ app.post('/api/mobilenav/fab', authenticateToken, async (req, res) => {
 });
 
 // PUT Update Mobile navigation menu item
+app.put('/api/mobilenav/fab/reorder', authenticateToken, async (req, res) => {
+    try {
+        const { orders } = req.body;
+        const nav = await getSettingsValue('mobile_navigation_settings', { menu_items: [] });
+
+        const reordered = [];
+        for (const id of orders) {
+            const item = nav.menu_items.find(i => i.id === id || i._id === id);
+            if (item) reordered.push(item);
+        }
+        if (new Set(reordered).size !== nav.menu_items.length || reordered.length !== nav.menu_items.length) {
+            return res.status(400).json({ error: 'Refresh the menu before reordering.' });
+        }
+        nav.menu_items = reordered;
+        await setSettingsValue('mobile_navigation_settings', nav);
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 app.put('/api/mobilenav/fab/:id', authenticateToken, async (req, res) => {
     try {
         const nav = await getSettingsValue('mobile_navigation_settings', { menu_items: [] });
@@ -1737,23 +1754,7 @@ app.delete('/api/mobilenav/fab/:id', authenticateToken, async (req, res) => {
 });
 
 // PUT Reorder Mobile navigation menu items
-app.put('/api/mobilenav/fab/reorder', authenticateToken, async (req, res) => {
-    try {
-        const { orders } = req.body;
-        const nav = await getSettingsValue('mobile_navigation_settings', { menu_items: [] });
-        
-        const reordered = [];
-        for (const id of orders) {
-            const item = nav.menu_items.find(i => i.id === id || i._id === id);
-            if (item) reordered.push(item);
-        }
-        nav.menu_items = reordered;
-        await setSettingsValue('mobile_navigation_settings', nav);
-        res.json({ success: true });
-    } catch (e) {
-        res.status(500).json({ error: e.message });
-    }
-});
+
 
 // POST Settings Logo direct file upload
 app.post('/api/settings/upload', authenticateToken, upload.single('file'), async (req, res) => {
@@ -1793,383 +1794,8 @@ app.post('/api/media/delete', authenticateToken, async (req, res) => {
     }
 });
 
-// ==========================================
-// SUPABASE DATABASE SEEDING ENGINE
-// ==========================================
-async function seedSupabaseDatabase() {
-    try {
-        // 1. Seed auth user admin account if empty
-        const { data: authUsersList, error: authListErr } = await supabaseAdmin.auth.admin.listUsers();
-        if (authListErr) throw authListErr;
-
-        let activeAdminUserId = null;
-
-        if (authUsersList.users.length === 0) {
-            const { data: newUser, error: createErr } = await supabaseAdmin.auth.admin.createUser({
-                email: 'shaikhafijulrehaman@gmail.com',
-                password: 'admin123',
-                email_confirm: true
-            });
-            if (createErr) throw createErr;
-            activeAdminUserId = newUser.user.id;
-            console.log("Seeded default admin user in Supabase Auth: shaikhafijulrehaman@gmail.com / admin123");
-        } else {
-            activeAdminUserId = authUsersList.users[0].id;
-        }
-
-        // 2. Seed admin_users table
-        const { count: adminCount } = await supabaseAdmin.from('admin_users').select('*', { count: 'exact', head: true });
-        if (adminCount === 0 && activeAdminUserId) {
-            await supabaseAdmin.from('admin_users').insert({
-                id: activeAdminUserId,
-                username: 'admin',
-                recovery_email: 'shaikhafijulrehaman@gmail.com',
-                session_timeout: 30
-            });
-            console.log("Seeded admin_users record.");
-        }
-
-        // 3. Seed profiles table
-        const { count: profileCount } = await supabaseAdmin.from('profiles').select('*', { count: 'exact', head: true });
-        if (profileCount === 0 && activeAdminUserId) {
-            await supabaseAdmin.from('profiles').insert({
-                id: activeAdminUserId,
-                profile_name: 'Shaik Hafijulrehaman',
-                profile_image_url: 'images/removed_bg_hafi.png',
-                theme: 'dark'
-            });
-            console.log("Seeded admin profiles record.");
-        }
-
-        // 4. Seed Hero
-        const { count: heroCount } = await supabaseAdmin.from('hero').select('*', { count: 'exact', head: true });
-        if (heroCount === 0) {
-            await supabaseAdmin.from('hero').insert({
-                name: 'Shaik Hafijulrehaman',
-                tagline: 'AI/ML Student | Full Stack Web Developer | Co-Founder @ UXI',
-                description: 'I am a passionate Artificial Intelligence & Machine Learning student with a strong interest in Full Stack Development, AI Applications, and building scalable digital solutions.',
-                resume_url: 'resume.pdf',
-                avatar_url: 'images/removed_bg_hafi.png',
-                background_url: '',
-                background_type: 'image',
-                video_path: '',
-                overlay_color: '#000000',
-                overlay_opacity: 0.5,
-                brightness: 100,
-                contrast: 100,
-                blur: 0
-            });
-            console.log("Seeded default hero.");
-        }
-
-        // 5. Seed About
-        const { count: aboutCount } = await supabaseAdmin.from('about').select('*', { count: 'exact', head: true });
-        if (aboutCount === 0) {
-            await supabaseAdmin.from('about').insert({
-                title: 'About Me',
-                description: 'I am currently pursuing B.Tech in Artificial Intelligence & Machine Learning at DVR & Dr. HS MIC College of Technology. Passionate about software craftsmanship, web intelligence, and backend systems.',
-                college: 'DVR & Dr. HS MIC College of Technology',
-                degree: 'B.Tech',
-                current_year: '3rd Year',
-                cgpa: 8.8,
-                location: 'Vijayawada, Andhra Pradesh, India',
-                email: 'shaikhafijulrehaman@gmail.com',
-                phone: '+91 9959593027',
-                image_url: 'images/removed_bg_hafi.png'
-            });
-            console.log("Seeded default about.");
-        }
-
-        // 6. Seed Skills
-        const { count: skillsCount } = await supabaseAdmin.from('skills').select('*', { count: 'exact', head: true });
-        if (skillsCount === 0) {
-            const defaultSkills = [
-                { name: 'HTML5 & CSS3', category: 'Frontend', icon_class: 'fa-brands fa-html5', color: '#e34f26', display_order: 1 },
-                { name: 'JavaScript (ES6+)', category: 'Frontend', icon_class: 'fa-brands fa-js', color: '#f7df1e', display_order: 2 },
-                { name: 'React.js & Redux', category: 'Frontend', icon_class: 'fa-brands fa-react', color: '#61dafb', display_order: 3 },
-                { name: 'Node.js & Express', category: 'Backend', icon_class: 'fa-brands fa-node-js', color: '#339933', display_order: 4 },
-                { name: 'Python & Django', category: 'Backend', icon_class: 'fa-brands fa-python', color: '#3776ab', display_order: 5 },
-                { name: 'Git & GitHub', category: 'Tools', icon_class: 'fa-brands fa-git-alt', color: '#f05032', display_order: 6 },
-                { name: 'Figma & UI Design', category: 'Design', icon_class: 'fa-brands fa-figma', color: '#f24e1e', display_order: 7 },
-                { name: 'MongoDB', category: 'Databases', icon_class: 'fa-solid fa-database', color: '#47a248', display_order: 8 },
-                { name: 'Supabase', category: 'Databases', icon_class: 'fa-solid fa-bolt', color: '#3ECF8E', display_order: 9 }
-            ];
-            await supabaseAdmin.from('skills').insert(defaultSkills);
-            console.log("Seeded default skills.");
-        }
-
-        // 7. Seed Projects
-        const { count: projectsCount } = await supabaseAdmin.from('projects').select('*', { count: 'exact', head: true });
-        if (projectsCount === 0) {
-            const defaultProjects = [
-                { name: 'Unified Experience Intelligence', short_desc: 'Co-founded UXI, an AI-powered experience management suite.', technologies: ['React', 'Node.js', 'Supabase'], category: 'Full Stack', github_link: '#', live_link: '#', image_url: 'images/uxi_website.png', is_featured: true, display_order: 1 },
-                { name: 'Personal Portfolio CMS', short_desc: 'Custom-built portfolio manager with safe uploads and media picker.', technologies: ['HTML', 'CSS', 'JavaScript'], category: 'Frontend', github_link: '#', live_link: '#', image_url: 'images/Pro1.png', is_featured: true, display_order: 2 }
-            ];
-            await supabaseAdmin.from('projects').insert(defaultProjects);
-            console.log("Seeded default projects.");
-        }
-
-        // 8. Seed Timeline
-        const { count: timelineCount } = await supabaseAdmin.from('timeline').select('*', { count: 'exact', head: true });
-        if (timelineCount === 0) {
-            const defaultTimeline = [
-                { title: 'B.Tech', company: 'DVR & Dr. HS MIC College of Technology', description: 'Pursuing B.Tech in Artificial Intelligence & Machine Learning. Currently in 3rd Year with an outstanding current CGPA of 8.8. Actively involved in building AI applications and exploring machine learning methodologies.', start_date: '2023', end_date: 'Present', badge: 'Education', display_order: 1 },
-                { title: 'AI Internship', company: 'IBM SkillsBuild', description: 'Acquired hands-on experience in training machine learning models, deploying APIs, and designing neural networks under guidance from industry mentors. Developed smart classification systems and analytics portals.', start_date: 'Summer', end_date: 'Internship', badge: 'Experience', display_order: 2 },
-                { title: 'Community Service Internship', company: 'Academic outreach program', description: 'Leveraged digital skills to assist local communities, setting up administrative databases, organizing technical literacy programs, and building simple communication portals.', start_date: 'Community', end_date: 'Outreach', badge: 'Experience', display_order: 3 },
-                { title: 'Web Development Projects', company: 'Self-initiated & Academic', description: 'Designed and deployed multiple complex applications integrating modern stacks like React, Node.js, and Supabase. Focused on secure authentications, API pipelines, and interactive user interfaces.', start_date: 'Ongoing', end_date: '', badge: 'Projects', display_order: 4 },
-                { title: 'Freelance Projects', company: 'Independent Developer', description: 'Partnered with diverse clients to design web pages, implement custom admin portals, and automate workflows. Delivered fully responsive layouts optimized for loading speed and recruiter-friendly presentation.', start_date: 'Contract', end_date: '', badge: 'Freelance', display_order: 5 }
-            ];
-            await supabaseAdmin.from('timeline').insert(defaultTimeline);
-            console.log("Seeded default timeline.");
-        }
-
-        // 9. Seed Certificates
-        const { count: certificatesCount } = await supabaseAdmin.from('certificates').select('*', { count: 'exact', head: true });
-        if (certificatesCount === 0) {
-            const defaultCertificates = [
-                { title: 'AI Foundations & Engineering', organization: 'IBM SkillsBuild', issue_date: 'Jan 2025', credential_link: '#', image_url: 'images/cert_placeholder.png', display_order: 1 },
-                { title: 'Full Stack Development Core', organization: 'Google / Coursera', issue_date: 'Aug 2025', credential_link: '#', image_url: 'images/cert_placeholder.png', display_order: 2 },
-                { title: 'Machine Learning Specialist', organization: 'Stanford / Coursera', issue_date: 'Mar 2026', credential_link: '#', image_url: 'images/cert_placeholder.png', display_order: 3 },
-                { title: 'Python for Data Science', organization: 'IBM SkillsBuild', issue_date: 'Nov 2025', credential_link: '#', image_url: 'images/cert_placeholder.png', display_order: 4 }
-            ];
-            await supabaseAdmin.from('certificates').insert(defaultCertificates);
-            console.log("Seeded default certificates.");
-        }
-
-        // 10. Seed Team Members
-        const { count: teamCount } = await supabaseAdmin.from('team_members').select('*', { count: 'exact', head: true });
-        if (teamCount === 0) {
-            const defaultUXITeam = [
-                {
-                    name: 'Shaik Hafijulrehaman',
-                    role: 'Co-Founder & AI/ML Lead',
-                    bio: 'AI/ML student and Full-Stack Developer passionate about designing and building intelligent web experiences.',
-                    responsibilities: 'Overseeing technical architecture, developing AI pipelines, and leading front-end integration.',
-                    skills: ['Python', 'Machine Learning', 'React', 'Node.js', 'MongoDB'],
-                    linkedin_link: 'https://www.linkedin.com/in/shaik-hafijulrehaman-b78793358',
-                    github_link: 'https://github.com/shaikhafijulrehaman-ops',
-                    photo_url: 'images/removed_bg_hafi.png',
-                    display_order: 1
-                },
-                {
-                    name: 'Jane Doe',
-                    role: 'Co-Founder & Design Lead',
-                    bio: 'UX Specialist focused on crafting high-fidelity design systems and responsive glassmorphic layouts.',
-                    responsibilities: 'Leading user interface design, user research, and branding elements.',
-                    skills: ['Figma', 'UI Design', 'CSS', 'Framer Motion'],
-                    linkedin_link: '#',
-                    photo_url: 'images/cert_placeholder.png',
-                    display_order: 2
-                }
-            ];
-            await supabaseAdmin.from('team_members').insert(defaultUXITeam);
-            console.log("Seeded default team members.");
-        }
-
-        // 11. Seed Contact Settings
-        const { count: contactCount } = await supabaseAdmin.from('contact_settings').select('*', { count: 'exact', head: true });
-        if (contactCount === 0) {
-            await supabaseAdmin.from('contact_settings').insert({
-                phone: '+91 9959593027',
-                email: 'shaikhafijulrehaman@gmail.com',
-                location: 'Vijayawada, Andhra Pradesh, India'
-            });
-            console.log("Seeded default contact settings.");
-        }
-
-        // 12. Seed SEO Settings
-        const { count: seoCount } = await supabaseAdmin.from('seo_settings').select('*', { count: 'exact', head: true });
-        if (seoCount === 0) {
-            await supabaseAdmin.from('seo_settings').insert({
-                title: 'Shaik Hafijulrehaman | AI/ML Student & Full Stack Developer',
-                description: 'Building AI-powered applications and modern web experiences.',
-                keywords: 'AI/ML Student, Full Stack Developer, Shaik Hafijulrehaman',
-                image_url: '',
-                favicon_url: ''
-            });
-            console.log("Seeded default SEO settings.");
-        }
-
-        // 13. Seed Social Links
-        const { count: socialsCount } = await supabaseAdmin.from('social_links').select('*', { count: 'exact', head: true });
-        if (socialsCount === 0) {
-            await supabaseAdmin.from('social_links').insert({
-                github: 'https://github.com/shaikhafijulrehaman-ops',
-                linkedin: 'https://www.linkedin.com/in/shaik-hafijulrehaman-b78793358',
-                whatsapp: 'https://wa.me/919959593027'
-            });
-            console.log("Seeded default social links.");
-        }
-
-        // 14. Seed UXI Projects
-        const { count: uxiProjectsCount } = await supabaseAdmin.from('uxi_projects').select('*', { count: 'exact', head: true });
-        if (uxiProjectsCount === 0) {
-            const defaultUXIProjects = [
-                {
-                    name: 'UXI Analytics Hub',
-                    description: 'A real-time user behavior analytics dashboard that leverages machine learning to predict user churn and optimize micro-conversions.',
-                    technologies: ['React', 'Node.js', 'TensorFlow.js', 'MongoDB'],
-                    github_link: '#',
-                    live_link: '#',
-                    image_url: 'images/uxi_website.png',
-                    status: 'Completed',
-                    completion_date: 'June 2026',
-                    expected_features: ['Real-time behavior tracking', 'Predictive churn modeling', 'Interactive charts', 'Glassmorphism dark theme'],
-                    display_order: 1
-                },
-                {
-                    name: 'UXI Adaptive Interface Agent',
-                    description: 'An AI assistant that dynamically alters webpage CSS layout and typography in real-time based on user eye tracking and readability preferences.',
-                    technologies: ['Python', 'FastAPI', 'OpenCV', 'WebSockets'],
-                    github_link: '#',
-                    live_link: '#',
-                    image_url: 'images/cert_placeholder.png',
-                    status: 'Upcoming',
-                    dev_stage: 'Development',
-                    expected_release: 'Dec 2026',
-                    coming_soon: true,
-                    progress_percent: 45,
-                    expected_features: ['Eye-tracking integration', 'Real-time CSS alterations', 'Low-latency communication', 'Browser extension'],
-                    display_order: 2
-                }
-            ];
-            await supabaseAdmin.from('uxi_projects').insert(defaultUXIProjects);
-            console.log("Seeded default UXI projects.");
-        }
-
-        // 15. Seed General Settings keys
-        const { data: websiteData } = await supabaseAdmin.from('settings').select('*').eq('key', 'website_settings').single();
-        if (!websiteData) {
-            await setSettingsValue('website_settings', {
-                portfolio_favicon_url: '',
-                uxi_favicon_url: '',
-                admin_favicon_url: ''
-            });
-            console.log("Seeded website settings.");
-        }
-
-        const { data: bgData } = await supabaseAdmin.from('settings').select('*').eq('key', 'background_settings').single();
-        if (!bgData) {
-            await setSettingsValue('background_settings', {
-                hero_bg_type: 'image',
-                hero_bg_image: '',
-                hero_bg_video: '',
-                hero_overlay_enable: false,
-                hero_overlay_color: '#000000',
-                hero_overlay_opacity: 50,
-                about_bg_image: '',
-                projects_bg_image: '',
-                uxi_bg_image: '',
-                contact_bg_image: ''
-            });
-            console.log("Seeded backgrounds settings.");
-        }
-
-        const { data: fabData } = await supabaseAdmin.from('settings').select('*').eq('key', 'mobile_fab_settings').single();
-        if (!fabData) {
-            await setSettingsValue('mobile_fab_settings', {
-                is_enabled: true,
-                custom_image_url: '',
-                icon_class: 'fa-solid fa-bars',
-                button_size: 60,
-                position: 'bottom-right',
-                bg_color: '#2563eb',
-                border_radius: 50,
-                glow_effect: true,
-                animation_type: 'pulse',
-                menu_items: []
-            });
-            console.log("Seeded mobile FAB settings.");
-        }
-
-        const { data: navData } = await supabaseAdmin.from('settings').select('*').eq('key', 'mobile_navigation_settings').single();
-        if (!navData) {
-            await setSettingsValue('mobile_navigation_settings', {
-                is_enabled: true,
-                is_fab_enabled: true,
-                custom_image_url: '',
-                icon_class: 'fa-solid fa-compass',
-                button_size: 60,
-                position: 'bottom-right',
-                bg_color: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
-                border_style: '1px solid rgba(255, 255, 255, 0.2)',
-                shadow_style: '0 8px 32px 0 rgba(31, 38, 135, 0.3)',
-                animation_type: 'pulse',
-                menu_items: []
-            });
-            console.log("Seeded mobile navigation settings.");
-        }
-
-        const { data: uxiGenData } = await supabaseAdmin.from('settings').select('*').eq('key', 'uxi_general').single();
-        if (!uxiGenData) {
-            await setSettingsValue('uxi_general', {
-                logo_url: 'images/uxi_website.png',
-                about_copy: 'UXI (Unified eXperience Intelligence) co-founded by passionate developers building modern digital solutions. We focus on integrating cutting edge Artificial Intelligence and Machine Learning techniques into seamless, intuitive user experiences.',
-                about_title: 'About UXI',
-                about_story: 'UXI co-founded by passionate developers building modern digital solutions.',
-                mission: 'To empower organizations with intelligence-driven, premium user experience solutions.',
-                vision: 'A future where design, intelligence, and code merge into invisible yet powerful human-computer interactions.',
-                founded_year: '2026',
-                email: 'contact@uxitech.in',
-                phone: '+91 9959593027',
-                location: 'Vijayawada, Andhra Pradesh, India',
-                website_link: 'https://uxitech.in',
-                hero_title: 'UXI',
-                hero_subtitle: 'Unified eXperience Intelligence',
-                hero_desc: 'Building modern digital experiences through AI, Web Development and scalable software solutions.',
-                linkedin: '#',
-                github: '#',
-                instagram: '#',
-                whatsapp: '#',
-                seo_title: 'UXI – Unified eXperience Intelligence',
-                seo_desc: 'Building modern digital experiences through AI, Web Development and scalable software solutions.',
-                seo_keywords: 'UXI, AI, Web Development',
-                footer_text: '© UXI – Unified eXperience Intelligence',
-                footer_btn_text: 'Visit UXITECH',
-                footer_btn_link: 'https://uxitech.in',
-                footer_tagline: 'Empowering the next generation of seamless web experiences.'
-            });
-            console.log("Seeded UXI general settings.");
-        }
-
-        console.log("Supabase database seeding run completed successfully.");
-    } catch (e) {
-        console.error("Seeding Supabase database failed:", e.message);
-    }
+if (require.main === module) {
+    app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 }
-
-// ==========================================
-// SUPABASE STORAGE INITIALIZATION ENGINE
-// ==========================================
-async function initializeSupabaseStorage() {
-    const buckets = ['hero', 'projects', 'certificates', 'team', 'gallery', 'media', 'resume', 'logos'];
-    for (const bucketName of buckets) {
-        try {
-            const { data, error } = await supabaseAdmin.storage.getBucket(bucketName);
-            if (error || !data) {
-                const { error: createError } = await supabaseAdmin.storage.createBucket(bucketName, {
-                    public: true,
-                    fileSizeLimit: 52428800 // 50MB
-                });
-                if (createError) {
-                    console.error(`Failed to create bucket "${bucketName}":`, createError.message);
-                } else {
-                    console.log(`Successfully created public Supabase bucket: "${bucketName}"`);
-                }
-            } else {
-                console.log(`Supabase bucket "${bucketName}" already exists.`);
-            }
-        } catch (e) {
-            console.error(`Error checking/creating bucket "${bucketName}":`, e.message);
-        }
-    }
-}
-
-// Start Server & Run Seeder
-app.listen(PORT, async () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
-    await initializeSupabaseStorage();
-    await seedSupabaseDatabase();
-});
 
 module.exports = app;
