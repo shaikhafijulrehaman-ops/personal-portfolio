@@ -7,7 +7,7 @@
     
     <!-- Dynamic Favicon -->
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f172a'/%3E%3Ctext y='.78em' x='50%25' font-size='60' text-anchor='middle'%3E⚙️%3C/text%3E%3C/svg%3E">
-    <script src="config.js?v=3"></script>
+    <script src="config.js?v=5"></script>
     <script>
         fetch('/api/settings')
             .then(res => res.json())
@@ -38,7 +38,7 @@
             <li data-module="about"><a href="#about"><i class="fa-solid fa-user"></i> About Me</a></li>
             <li data-module="skills"><a href="#skills"><i class="fa-solid fa-list-check"></i> Skills</a></li>
             <li data-module="projects"><a href="#projects"><i class="fa-solid fa-briefcase"></i> Projects</a></li>
-            <li data-module="timeline"><a href="#timeline"><i class="fa-solid fa-timeline"></i> Timeline</a></li>
+            <li data-module="timeline"><a href="#timeline"><i class="fa-solid fa-timeline"></i> Timeline &amp; Internships</a></li>
             <li data-module="certifications"><a href="#certifications"><i class="fa-solid fa-award"></i> Certifications</a></li>
             <li data-module="contact"><a href="#contact"><i class="fa-solid fa-address-book"></i> Contact Settings</a></li>
             <li data-module="seo"><a href="#seo"><i class="fa-solid fa-globe"></i> SEO Settings</a></li>
@@ -399,7 +399,7 @@
              ======================================================== -->
         <section id="module-timeline" class="dashboard-module">
             <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-                <h3 style="font-family: 'Orbitron', sans-serif;">Manage Timeline Entries</h3>
+                <h3 style="font-family: 'Orbitron', sans-serif;">Timeline &amp; Internships</h3>
                 <button class="btn-primary" onclick="openTimelineModal()"><i class="fa-solid fa-plus"></i> Add New Entry</button>
             </div>
 
@@ -1286,6 +1286,7 @@
                         <label for="timeline-badge">Badge (Type Tag)</label>
                         <select id="timeline-badge" required>
                             <option value="Education">Education</option>
+                            <option value="Internship">Internship</option>
                             <option value="Experience">Experience</option>
                             <option value="Projects">Projects</option>
                             <option value="Freelance">Freelance</option>
@@ -1388,7 +1389,7 @@
                     </div>
                     <div class="form-group">
                         <label for="cert-date">Issue Date (e.g. Jan 2025)</label>
-                        <input type="text" id="cert-date" required>
+                        <input type="text" id="cert-date">
                     </div>
                     <div class="form-group">
                         <label for="cert-link">Credential Link</label>
@@ -1502,7 +1503,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 
     <!-- Admin dashboard core client-side controller script -->
-    <script type="module" src="admin-js/app.js?v=4"></script>
+    <script type="module" src="admin-js/app.js?v=5"></script>
 
     <!-- Reusable Premium Confirmation Modal HTML -->
     <div class="modal-overlay" id="confirm-modal-overlay">

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><radialGradient id="g" cx="82%" cy="50%" r="82%"><stop stop-color="#83efba" stop-opacity=".36"/><stop offset="1" stop-color="#83efba" stop-opacity="0"/></radialGradient><pattern id="p" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#83efba" opacity=".20"/></pattern></defs>
+<rect width="800" height="450" fill="#091628"/><rect width="800" height="450" fill="url(#g)"/><rect width="800" height="450" fill="url(#p)"/>
+<g font-family="Arial,sans-serif"><text x="56" y="152" fill="#83efba" font-size="16" letter-spacing="3">AGRICULTURE</text><text x="55" y="212" font-size="43" fill="#fff" font-weight="700">KisanAI</text></g>
+<g transform="translate(510 125)" stroke="#83efba" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<circle r="149" cx="100" cy="100" opacity=".23" stroke-width="2"/><circle r="168" cx="100" cy="100" opacity=".12" stroke-width="2"/><path d="M93 170V88M93 120Q25 113 23 48Q90 48 93 120M94 93Q95 24 169 26Q161 94 94 93M20 158Q90 112 170 158"/></g></svg>

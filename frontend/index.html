@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shaik Hafijulrehaman | AI/ML Student & Full Stack Developer</title>
-    <script src="config.js?v=2"></script>
+    <script src="config.js?v=5"></script>
     
     <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
     
     <!-- CDN Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -39,6 +39,7 @@
                     <li><a href="#skills">Skills</a></li>
                     <li><a href="#projects">Projects</a></li>
                     <li><a href="#experience">Timeline</a></li>
+                    <li><a href="#internships">Internships</a></li>
                     <li><a href="#certifications">Certifications</a></li>
 
                     <li><a href="#contact">Contact</a></li>
@@ -201,69 +202,12 @@
     <!-- Experience & Education Section -->
     <section id="experience" class="timeline-section">
         <h2 class="section-title" data-aos="fade-up">Education & Experience</h2>
-        <div class="timeline-container">
-            
-            <!-- Education B.Tech -->
-            <div class="timeline-item timeline-left" data-aos="fade-right" data-aos-duration="1000">
-                <div class="timeline-content glass-card">
-                    <span class="timeline-date">2023 - Present</span>
-                    <h3>B.Tech <span class="timeline-badge">Education</span></h3>
-                    <h4>DVR & Dr. HS MIC College of Technology</h4>
-                    <p>
-                        Pursuing B.Tech in <strong>Artificial Intelligence & Machine Learning</strong>. Currently in 3rd Year with an outstanding current CGPA of <strong>8.8</strong>. Actively involved in building AI applications and exploring machine learning methodologies.
-                    </p>
-                </div>
-            </div>
+        <div class="timeline-container"></div>
+    </section>
 
-            <!-- Experience IBM SkillsBuild -->
-            <div class="timeline-item timeline-right" data-aos="fade-left" data-aos-duration="1000">
-                <div class="timeline-content glass-card">
-                    <span class="timeline-date">Summer Internship</span>
-                    <h3>AI Internship <span class="timeline-badge">Experience</span></h3>
-                    <h4>IBM SkillsBuild</h4>
-                    <p>
-                        Acquired hands-on experience in training machine learning models, deploying APIs, and designing neural networks under guidance from industry mentors. Developed smart classification systems and analytics portals.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Experience Community Service -->
-            <div class="timeline-item timeline-left" data-aos="fade-right" data-aos-duration="1000">
-                <div class="timeline-content glass-card">
-                    <span class="timeline-date">Community Outreach</span>
-                    <h3>Community Service Internship <span class="timeline-badge">Experience</span></h3>
-                    <h4>Academic outreach program</h4>
-                    <p>
-                        Leveraged digital skills to assist local communities, setting up administrative databases, organizing technical literacy programs, and building simple communication portals.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Experience Web Development -->
-            <div class="timeline-item timeline-right" data-aos="fade-left" data-aos-duration="1000">
-                <div class="timeline-content glass-card">
-                    <span class="timeline-date">Ongoing</span>
-                    <h3>Web Development Projects <span class="timeline-badge">Projects</span></h3>
-                    <h4>Self-initiated & Academic</h4>
-                    <p>
-                        Designed and deployed multiple complex applications integrating modern stacks like React, Node.js, and Supabase. Focused on secure authentications, API pipelines, and interactive user interfaces.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Experience Freelance -->
-            <div class="timeline-item timeline-left" data-aos="fade-right" data-aos-duration="1000">
-                <div class="timeline-content glass-card">
-                    <span class="timeline-date">Contract</span>
-                    <h3>Freelance Projects <span class="timeline-badge">Freelance</span></h3>
-                    <h4>Independent Developer</h4>
-                    <p>
-                        Partnered with diverse clients to design web pages, implement custom admin portals, and automate workflows. Delivered fully responsive layouts optimized for loading speed and recruiter-friendly presentation.
-                    </p>
-                </div>
-            </div>
-
-        </div>
+    <section id="internships" hidden>
+        <h2 class="section-title">Internships</h2>
+        <div class="intern-grid"></div>
     </section>
 
     <!-- Featured Projects Section -->
@@ -421,47 +365,6 @@
                     }
                 });
             });
-            function initMobileProjectCarousel() {
-                if (window.innerWidth > 768) return;
-
-                const grids = [
-                    document.getElementById('completed-projects-grid'),
-                    document.getElementById('upcoming-projects-grid')
-                ];
-
-                if (window.activeMobileCarouselLoops) {
-                    window.activeMobileCarouselLoops.forEach(cancelAnimationFrame);
-                }
-                window.activeMobileCarouselLoops = [];
-
-                grids.forEach((grid) => {
-                    if (!grid) return;
-
-                    let isPaused = false;
-                    const pause = () => { isPaused = true; };
-                    const resume = () => { isPaused = false; };
-
-                    grid.addEventListener('mouseenter', pause);
-                    grid.addEventListener('mouseleave', resume);
-                    grid.addEventListener('touchstart', pause);
-                    grid.addEventListener('touchend', resume);
-
-                    function autoScroll() {
-                        if (!isPaused && grid.scrollWidth > grid.clientWidth) {
-                            grid.scrollLeft += 0.8;
-                            if (grid.scrollLeft >= grid.scrollWidth - grid.clientWidth - 1) {
-                                grid.scrollLeft = 0;
-                            }
-                        }
-                        const loopId = requestAnimationFrame(autoScroll);
-                        window.activeMobileCarouselLoops.push(loopId);
-                    }
-                    
-                    const loopId = requestAnimationFrame(autoScroll);
-                    window.activeMobileCarouselLoops.push(loopId);
-                });
-            }
-
             // ========================================================
             // DYNAMIC DATABASE DATA INJECTION ENGINE (Express API version)
             // ========================================================
@@ -489,7 +392,7 @@
                     const heroRes = data.hero;
                     const aboutRes = data.about;
                     const skillsRes = data.skills;
-                    const allProjects = data.projects || [];
+                    const allProjects = (data.projects || []).filter(p => p.is_visible !== false);
                     const timelineRes = data.timeline;
                     const certRes = data.certificates;
                     const contactRes = data.contact;
@@ -736,6 +639,7 @@
 
                         const completedProjects = filteredProjects.filter(p => p.status === 'Completed');
                         const upcomingProjects = filteredProjects.filter(p => p.status === 'Upcoming');
+                        document.querySelector('.project-filters').hidden = !upcomingProjects.length;
 
                         if (filter === 'completed') {
                             completedWrapper.style.display = 'block';
@@ -745,7 +649,7 @@
                             upcomingWrapper.style.display = 'block';
                         } else {
                             completedWrapper.style.display = 'block';
-                            upcomingWrapper.style.display = 'block';
+                            upcomingWrapper.style.display = upcomingProjects.length ? 'block' : 'none';
                         }
 
                         // Render Completed
@@ -754,10 +658,10 @@
                                 const card = document.createElement('div');
                                 card.className = 'project-card glass-card';
                                 card.setAttribute('data-aos', 'fade-up');
-                                card.setAttribute('data-aos-delay', index * 100);
+                                card.setAttribute('data-aos-delay', (index % 3) * 100);
                                 card.setAttribute('data-tilt', '');
 
-                                const techTags = p.technologies.map(t => `<span>${t}</span>`).join('');
+                                const techTags = (p.technologies || []).map(t => `<span>${t}</span>`).join('');
                                 const featuredBadge = p.is_featured ? `<span class="project-badge badge-featured">Featured</span>` : '';
                                 const dateHtml = p.completion_date ? `<div class="project-date"><i class="fa-regular fa-calendar-check"></i> Completed: ${p.completion_date}</div>` : '';
 
@@ -789,10 +693,10 @@
                                 const card = document.createElement('div');
                                 card.className = 'upcoming-card glass-card';
                                 card.setAttribute('data-aos', 'fade-up');
-                                card.setAttribute('data-aos-delay', index * 100);
+                                card.setAttribute('data-aos-delay', (index % 3) * 100);
                                 card.setAttribute('data-tilt', '');
 
-                                const techTags = p.technologies.map(t => `<span>${t}</span>`).join('');
+                                const techTags = (p.technologies || []).map(t => `<span>${t}</span>`).join('');
                                 const featuresHtml = p.expected_features && p.expected_features.length > 0 
                                     ? `<div class="upcoming-features" style="margin-top: 15px; text-align: left;">
                                         <h4 style="font-size: 13px; color: var(--accent); margin-bottom: 8px;">Expected Features:</h4>
@@ -803,7 +707,7 @@
                                     : '';
 
                                 const progressPercent = p.progress_percent || 0;
-                                const progressHtml = `
+                                const progressHtml = !progressPercent ? '' : `
                                     <div class="progress-container" style="margin-top: 15px;">
                                         <div class="progress-bar-label" style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">
                                             <span>Development Progress</span>
@@ -834,6 +738,7 @@
                                         ${featuresHtml}
                                         ${progressHtml}
                                         ${releaseHtml}
+                                        ${projectLink(p.live_link, 'btn-demo', 'View project')}
                                     </div>
                                 `;
                                 upcomingGrid.appendChild(card);
@@ -850,17 +755,41 @@
                             scale: 1.02
                         });
                         
-                        initMobileProjectCarousel();
+
                     };
 
                     renderProjects('all');
 
-                    // 5. Populate Timeline
-                    if (timelineRes && timelineRes.length > 0) {
-                        const timelineContainer = document.querySelector('.timeline-container');
-                        timelineContainer.innerHTML = '';
-
-                        timelineRes.forEach((item, index) => {
+                    const timelineContainer = document.querySelector('.timeline-container');
+                    const internships = document.querySelector('#internships');
+                    const internGrid = internships.querySelector('.intern-grid');
+                    timelineContainer.replaceChildren();
+                    internGrid.replaceChildren();
+                    {
+                        const visible = (timelineRes || []).filter(item => item.is_visible !== false);
+                        const isIntern = item => item.badge === 'Internship' || /\binternship\b/i.test(item.title);
+                        for (const item of visible.filter(isIntern)) {
+                            const card = document.createElement('article');
+                            card.className = 'glass-card intern-card';
+                            card.innerHTML = '<div class="intern-heading"><div><strong></strong><h3></h3></div></div><p></p><small></small>';
+                            const header = card.querySelector('.intern-heading');
+                            if (item.logo_url) {
+                                const img = new Image();
+                                img.alt = '';
+                                img.loading = 'lazy';
+                                img.src = item.logo_url;
+                                img.className = 'timeline-logo';
+                                header.prepend(img);
+                            }
+                            card.querySelector('strong').textContent = item.company;
+                            card.querySelector('h3').textContent = item.title;
+                            card.querySelector('p').textContent = item.description;
+                            card.querySelector('small').textContent = [item.start_date,item.end_date].filter(Boolean).join(' · ');
+                            internGrid.appendChild(card);
+                        }
+                        internships.hidden = !internGrid.childElementCount;
+                        document.querySelector('a[href="#internships"]').closest('li').hidden = internships.hidden;
+                        visible.filter(item => !isIntern(item)).forEach((item, index) => {
                             const side = index % 2 === 0 ? 'timeline-left' : 'timeline-right';
                             const div = document.createElement('div');
                             div.className = `timeline-item ${side}`;
@@ -889,7 +818,8 @@
                     // Render each published certificate once, in the admin's display order.
                     const grid = document.getElementById('cert-grid');
                     const certificates = (certRes || []).filter(cert => cert.is_visible !== false);
-                    window.allCertificatesList = certificates;
+                    const linkedPost = cert => /^https:\/\/www\.linkedin\.com\//.test(cert.credential_link || '') && !cert.image_url;
+                    window.allCertificatesList = certificates.filter(cert => !linkedPost(cert));
                     grid.replaceChildren();
                     for (const cert of certificates) {
                         const card = document.createElement('article');
@@ -907,13 +837,25 @@
                             image.onerror = null;
                             image.src = cert.image_url || 'images/cert_placeholder.webp';
                         };
-                        image.src = optimizeImageUrl(cert.image_url || 'images/cert_placeholder.webp', 900);
+                        if (!linkedPost(cert)) image.src = optimizeImageUrl(cert.image_url || 'images/cert_placeholder.webp', 900);
                         image.alt = cert.title + ' certificate';
                         card.querySelector('.cert-org').textContent = cert.organization;
                         card.querySelector('h3').textContent = cert.title;
                         card.querySelector('.cert-date').textContent = cert.issue_date ? 'Issued ' + cert.issue_date : '';
                         card.querySelector('button').setAttribute('aria-label', 'View Certificate: ' + cert.title);
-                        card.addEventListener('click', () => openCertLightbox(cert.id || cert._id));
+                        if (linkedPost(cert)) {
+                            const cover = card.querySelector('.cert-img');
+                            cover.classList.add('course-cover');
+                            const icon = document.createElement('i');
+                            icon.className = 'fa-solid fa-award';
+                            cover.replaceChildren(icon, document.createTextNode(cert.organization));
+                            const button = card.querySelector('button');
+                            button.textContent = 'View on LinkedIn ↗';
+                            button.setAttribute('aria-label', 'View on LinkedIn: ' + cert.title);
+                            card.addEventListener('click', () => window.open(cert.credential_link, '_blank', 'noopener,noreferrer'));
+                        } else {
+                            card.addEventListener('click', () => openCertLightbox(cert.id || cert._id));
+                        }
                         grid.appendChild(card);
                     }
                     if (!certificates.length) grid.textContent = 'No certificates published yet.';
@@ -968,7 +910,8 @@
                 // STALE-WHILE-REVALIDATE CACHE STRATEGY
                 localStorage.removeItem('portfolio_cache');
                 localStorage.removeItem('portfolio_cache_v3');
-                const cachedDataStr = localStorage.getItem('portfolio_cache_v4');
+                localStorage.removeItem('portfolio_cache_v4');
+                const cachedDataStr = localStorage.getItem('portfolio_cache_v5');
                 if (cachedDataStr) {
                     try {
                         const cachedData = JSON.parse(cachedDataStr);
@@ -986,12 +929,12 @@
                     
                     // Render fresh data
                     populateSections(data);
-                    if (location.hash === '#certifications') {
-                        document.getElementById('certifications').scrollIntoView({ behavior: 'instant' });
+                    if (['#certifications','#projects','#internships','#experience'].includes(location.hash)) {
+                        document.querySelector(location.hash).scrollIntoView({ behavior: 'instant' });
                     }
                     
                     // Save to local storage cache for next instant load
-                    localStorage.setItem('portfolio_cache_v4', JSON.stringify(data));
+                    localStorage.setItem('portfolio_cache_v5', JSON.stringify(data));
                 } catch (err) {
                     if (!window.allCertificatesList) {
                         document.getElementById('cert-grid').textContent = 'Certificates could not load. Please refresh the page.';
@@ -1264,7 +1207,7 @@
                 <button class="lightbox-btn" onclick="zoomOut()" title="Zoom Out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
                 <button class="lightbox-btn" onclick="resetZoom()" title="Reset"><i class="fa-solid fa-expand"></i></button>
                 <a id="lightbox-download" class="lightbox-btn" href="#" target="_blank" title="Download"><i class="fa-solid fa-download"></i></a>
-                <a id="lightbox-original" class="lightbox-btn" href="#" target="_blank" title="Open Original"><i class="fa-solid fa-up-right-from-square"></i></a>
+                <a id="lightbox-original" class="lightbox-btn" href="#" target="_blank" rel="noopener noreferrer" title="Open source"><i class="fa-solid fa-up-right-from-square"></i></a>
                 <button class="lightbox-btn" onclick="closeCertLightbox()" title="Close"><i class="fa-solid fa-xmark"></i></button>
             </div>
         </div>
@@ -1332,9 +1275,7 @@
             
             img.alt = cert.title + ' certificate';
             const source = new URL(cert.image_url, location.href);
-            if (source.hostname === 'res.cloudinary.com') {
-                source.pathname = source.pathname.replace('/image/upload/', '/image/upload/fl_attachment/');
-            }
+            if (source.pathname.includes('/storage/v1/object/public/')) source.searchParams.set('download', '');
             downloadBtn.href = source.href;
             downloadBtn.setAttribute('download', `${cert.title.replace(/\s+/g, '_')}_Certificate.${cert.image_url.split('.').pop()}`);
             

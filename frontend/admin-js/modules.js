@@ -1562,8 +1562,8 @@ if (certForm) {
             showToast("Organization is required.", "error");
             return;
         }
-        if (!image_url) {
-            showToast("Certificate Image is required.", "error");
+        if (!image_url && !/^https:\/\/www\.linkedin\.com\//.test(credential_link)) {
+            showToast("Select a certificate image or enter a LinkedIn post link.", "error");
             return;
         }
 

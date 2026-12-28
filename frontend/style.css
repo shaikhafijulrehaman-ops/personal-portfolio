@@ -1817,31 +1817,14 @@ body.fade-out {
         gap: 20px !important;
     }
 
-    /* Projects Grid mobile - Horizontal Scroll Redesign */
-    #completed-projects-grid,
-    #upcoming-projects-grid {
-        display: flex !important;
-        flex-direction: row !important;
-        overflow-x: auto !important;
-        scroll-snap-type: x mandatory !important;
-        gap: 20px !important;
-        padding: 10px 5px 25px 5px !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-        scroll-behavior: smooth !important;
-        -webkit-overflow-scrolling: touch !important;
+    #completed-projects-grid, #upcoming-projects-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
     }
 
-    #completed-projects-grid::-webkit-scrollbar,
-    #upcoming-projects-grid::-webkit-scrollbar {
-        display: none !important;
-    }
-
-    .project-card,
-    .upcoming-card {
-        flex: 0 0 280px !important;
-        width: 280px !important;
-        scroll-snap-align: start !important;
+    .project-card, .upcoming-card {
+        width: 100%;
         margin: 0 !important;
         box-sizing: border-box !important;
         border-radius: 20px !important;
@@ -1985,3 +1968,35 @@ body.fade-out {
     }
 
 }
+
+#internships, #projects, #experience { scroll-margin-top: 70px; }
+#internships[hidden] { display: none; }
+.intern-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: auto;
+}
+.intern-card { padding: clamp(20px, 3vw, 32px); min-width: 0; }
+.intern-heading { display: flex; gap: 16px; align-items: center; }
+.intern-heading strong { color: var(--accent); font-size: 14px; }
+.intern-heading h3 { font-size: 1.15rem; line-height: 1.4; }
+.intern-card p { color: var(--text-muted); margin: 16px 0; line-height: 1.7; }
+.intern-card small { color: var(--accent); font-weight: 600; }
+
+.project-filters[hidden] { display: none; }
+.cert-img.course-cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 20px;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 600;
+    background: radial-gradient(ellipse at top right,#164e74,#14223e 72%);
+    color: #f0f9ff;
+}
+.course-cover i { font-size: 3rem; color: #7dd3fc; }

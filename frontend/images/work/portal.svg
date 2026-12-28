@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><radialGradient id="g" cx="82%" cy="50%" r="82%"><stop stop-color="#a6baff" stop-opacity=".36"/><stop offset="1" stop-color="#a6baff" stop-opacity="0"/></radialGradient><pattern id="p" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a6baff" opacity=".20"/></pattern></defs>
+<rect width="800" height="450" fill="#091628"/><rect width="800" height="450" fill="url(#g)"/><rect width="800" height="450" fill="url(#p)"/>
+<g font-family="Arial,sans-serif"><text x="56" y="152" fill="#a6baff" font-size="16" letter-spacing="3">CAMPUS SERVICES</text><text x="55" y="212" font-size="43" fill="#fff" font-weight="700">Student Grievance</text><text x="55" y="264" font-size="43" fill="#fff" font-weight="700">Portal</text></g>
+<g transform="translate(510 125)" stroke="#a6baff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<circle r="149" cx="100" cy="100" opacity=".23" stroke-width="2"/><circle r="168" cx="100" cy="100" opacity=".12" stroke-width="2"/><path d="M34 36H166Q177 36 177 48V132Q177 144 165 144H90L48 173V144H34Q22 144 22 132V48Q22 36 34 36ZM71 90l20 20 39-42"/></g></svg>

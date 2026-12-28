@@ -20,51 +20,19 @@ const supabaseAdmin = supabase;
 
 console.log("Supabase Admin client initialized successfully!");
 
-// Initialize Cloudinary
-const cloudinary = require('cloudinary').v2;
-
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-});
-
-console.log("Cloudinary client initialized successfully!");
-
-// Helper to upload file buffer to Cloudinary
-const uploadFromBuffer = (fileBuffer, options = {}) => {
-    return new Promise((resolve, reject) => {
-        const uploadStream = cloudinary.uploader.upload_stream(options, (error, result) => {
-            if (error) return reject(error);
-            resolve(result);
-        });
-        uploadStream.end(fileBuffer);
+const mediaBucket = supabase.storage.from('media');
+function storageKey(url) {
+    const prefix = mediaBucket.getPublicUrl('library/').data.publicUrl;
+    if (!url.startsWith(prefix)) throw new Error('Unknown media location');
+    return 'library/' + url.slice(prefix.length);
+}
+async function storeFile(key, file, upsert = false) {
+    const { error } = await mediaBucket.upload(key, file.buffer, {
+        contentType: file.mimetype, upsert, cacheControl: '60'
     });
-};
-
-// Helper to get resource type based on filename extension
-function getCloudinaryResourceType(filename) {
-    if (!filename) return 'image';
-    const ext = filename.split('.').pop().toLowerCase();
-    if (['mp4', 'webm', 'ogg', 'mov'].includes(ext)) {
-        return 'video';
-    }
-    if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico'].includes(ext)) {
-        return 'image';
-    }
-    return 'raw';
+    if (error) throw error;
+    return mediaBucket.getPublicUrl(key).data.publicUrl;
 }
-
-// Helper to construct public_id from folder and name
-function getCloudinaryPublicId(folder, name) {
-    // Strip extension for Cloudinary public_id
-    const ext = path.extname(name);
-    const baseName = path.basename(name, ext);
-    const folderPath = folder ? `portfolio/${folder}` : 'portfolio';
-    return `${folderPath}/${baseName}`;
-}
-
-
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -960,7 +928,7 @@ app.post('/api/settings/backgrounds', authenticateToken, async (req, res) => {
 // SUPABASE STORAGE ASSET UPLOADS AND MEDIA MANAGER
 // ==========================================
 
-// Upload files directly to Cloudinary and register in Supabase
+// Upload files to Supabase Storage and register in Supabase
 app.post('/api/media/upload', authenticateToken, upload.single('file'), async (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     
@@ -968,21 +936,9 @@ app.post('/api/media/upload', authenticateToken, upload.single('file'), async (r
     const cleanOrigName = req.file.originalname.replace(/[^a-zA-Z0-9.]/g, '_');
     const fileName = `${Date.now()}_${cleanOrigName}`;
     
-    const ext = path.extname(fileName);
-    const baseName = path.basename(fileName, ext);
-    const folderPath = folder ? `portfolio/${folder}` : 'portfolio';
-    const publicId = `${folderPath}/${baseName}`;
-
+    const key = 'library/' + fileName;
     try {
-        const resourceType = getCloudinaryResourceType(fileName);
-        
-        // Upload file buffer to Cloudinary
-        const result = await uploadFromBuffer(req.file.buffer, {
-            public_id: publicId,
-            resource_type: resourceType
-        });
-
-        const fileUrl = result.secure_url;
+        const fileUrl = await storeFile(key, req.file);
 
         // Record entry in media_library table
         const { data: dbData, error: dbErr } = await supabaseAdmin
@@ -990,18 +946,21 @@ app.post('/api/media/upload', authenticateToken, upload.single('file'), async (r
             .insert({
                 name: fileName,
                 url: fileUrl,
-                size: req.file.size || result.bytes,
+                size: req.file.size,
                 mtime: new Date(),
                 folder: folder || ''
             })
             .select()
             .single();
 
-        if (dbErr) throw dbErr;
+        if (dbErr) {
+            await mediaBucket.remove([key]);
+            throw dbErr;
+        }
 
         res.json({ success: true, url: fileUrl, media: dbData });
     } catch (err) {
-        res.status(500).json({ error: 'Cloudinary upload failed: ' + err.message });
+        res.status(500).json({ error: 'Media upload failed: ' + err.message });
     }
 });
 
@@ -1138,7 +1097,8 @@ app.get('/api/media/usage', authenticateToken, async (req, res) => {
     if (!name) return res.status(400).json({ error: 'Asset name required' });
 
     try {
-        const regexTerm = `%${name}%`;
+        const {data: asset} = await supabaseAdmin.from('media_library').select('url').eq('name',name).maybeSingle().throwOnError();
+        const regexTerm = '%' + (asset?.url || name).split('/').pop() + '%';
         const inUse = [];
 
         // Check Hero
@@ -1180,18 +1140,13 @@ app.get('/api/media/usage', authenticateToken, async (req, res) => {
 // Delete file permanently from storage and media library database
 app.delete('/api/media/:name', authenticateToken, async (req, res) => {
     const { name } = req.params;
-    const folder = req.query.folder || '';
 
     try {
         const { data: media } = await supabaseAdmin.from('media_library').select('*').eq('name', name).single();
         if (!media) return res.status(404).json({ error: 'Asset not found' });
 
-        // Delete from Cloudinary
-        const activeFolder = media.folder || folder || '';
-        const publicId = getCloudinaryPublicId(activeFolder, media.name);
-        const resourceType = getCloudinaryResourceType(media.name);
-        
-        await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+        const { error } = await mediaBucket.remove([storageKey(media.url)]);
+        if (error) throw error;
 
         // Delete from media library database table
         const { error: dbErr } = await supabaseAdmin.from('media_library').delete().eq('id', media.id);
@@ -1206,32 +1161,20 @@ app.delete('/api/media/:name', authenticateToken, async (req, res) => {
 
 // Rename file
 app.put('/api/media/rename', authenticateToken, async (req, res) => {
-    const { oldName, newName, folder } = req.body;
+    const { oldName, newName } = req.body;
     if (!oldName || !newName) return res.status(400).json({ error: 'Old name and new name required' });
 
     try {
         const { data: media } = await supabaseAdmin.from('media_library').select('*').eq('name', oldName).single();
         if (!media) return res.status(404).json({ error: 'Asset not found' });
 
-        const activeFolder = media.folder || folder || '';
-        const oldPublicId = getCloudinaryPublicId(activeFolder, oldName);
-        const newPublicId = getCloudinaryPublicId(activeFolder, newName);
-        const resourceType = getCloudinaryResourceType(oldName);
-
-        // Rename asset in Cloudinary
-        const result = await cloudinary.uploader.rename(oldPublicId, newPublicId, {
-            resource_type: resourceType,
-            overwrite: true
-        });
-
-        const fileUrl = result.secure_url;
-
-        // Update database entry
+        // Keep the public URL stable for existing portfolio references.
+        if (!/^[a-zA-Z0-9_. -]+$/.test(newName) || path.extname(newName) !== path.extname(oldName))
+            return res.status(400).json({error: 'Use a valid filename with the same extension'});
+        const fileUrl = media.url;
         await supabaseAdmin.from('media_library').update({
-            name: newName,
-            url: fileUrl,
-            mtime: new Date()
-        }).eq('id', media.id);
+            name: newName, mtime: new Date()
+        }).eq('id', media.id).throwOnError();
 
         await logActivity('Media', `Renamed asset from ${oldName} to ${newName}`, req);
         res.json({ success: true, url: fileUrl });
@@ -1243,7 +1186,6 @@ app.put('/api/media/rename', authenticateToken, async (req, res) => {
 // Replace file content
 app.post('/api/media/replace/:name', authenticateToken, upload.single('file'), async (req, res) => {
     const { name } = req.params;
-    const folder = req.query.folder || '';
 
     if (!req.file) return res.status(400).json({ error: 'Replacement file required' });
 
@@ -1251,26 +1193,10 @@ app.post('/api/media/replace/:name', authenticateToken, upload.single('file'), a
         const { data: media } = await supabaseAdmin.from('media_library').select('*').eq('name', name).single();
         if (!media) return res.status(404).json({ error: 'Asset not found' });
 
-        const activeFolder = media.folder || folder || '';
-        const publicId = getCloudinaryPublicId(activeFolder, name);
-        const resourceType = getCloudinaryResourceType(name);
-
-        // Overwrite file content in Cloudinary
-        const result = await uploadFromBuffer(req.file.buffer, {
-            public_id: publicId,
-            resource_type: resourceType,
-            overwrite: true,
-            invalidate: true
-        });
-
-        const fileUrl = result.secure_url;
-
-        // Update DB
+        const fileUrl = await storeFile(storageKey(media.url), req.file, true);
         await supabaseAdmin.from('media_library').update({
-            url: fileUrl,
-            size: req.file.size || result.bytes,
-            mtime: new Date()
-        }).eq('id', media.id);
+            size: req.file.size, mtime: new Date()
+        }).eq('id', media.id).throwOnError();
 
         await logActivity('Media', `Replaced content for file: ${name}`, req);
         res.json({ success: true, url: fileUrl });
@@ -1284,22 +1210,12 @@ app.post('/api/resume/upload', authenticateToken, upload.single('file'), async (
     if (!req.file) return res.status(400).json({ error: 'No PDF file uploaded' });
 
     const fileName = `resume_${Date.now()}.pdf`;
-    const publicId = `portfolio/resume_${Date.now()}`;
-    
+    if (req.file.mimetype !== 'application/pdf' || req.file.buffer.subarray(0,5).toString() !== '%PDF-')
+        return res.status(400).json({error: 'Choose a PDF resume'});
     try {
-        // Upload PDF to Cloudinary as 'raw' resource
-        const result = await uploadFromBuffer(req.file.buffer, {
-            public_id: publicId,
-            resource_type: 'raw'
-        });
-
-        const fileUrl = result.secure_url;
-
-        // Update hero resume URL
-        const { data: existing } = await supabase.from('hero').select('id').limit(1).single();
-        if (existing) {
-            await supabase.from('hero').update({ resume_url: fileUrl }).eq('id', existing.id);
-        }
+        const {data: hero} = await supabase.from('hero').select('id').limit(1).single().throwOnError();
+        const fileUrl = await storeFile('resumes/' + fileName, req.file);
+        await supabase.from('hero').update({resume_url: fileUrl}).eq('id',hero.id).throwOnError();
 
         await logActivity('Resume', 'Uploaded new active Resume file', req);
         res.json({ success: true, url: fileUrl });

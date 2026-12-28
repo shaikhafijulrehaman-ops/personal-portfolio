@@ -93,3 +93,9 @@ revoke all on function public.restore_portfolio(jsonb) from public, anon, authen
 grant execute on function public.restore_portfolio(jsonb) to service_role;
 notify pgrst, 'reload schema';
 commit;
+
+-- Serve portfolio assets publicly. Only the server's service role can write.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media','media',true,10485760, array['image/jpeg','image/png','image/webp','image/gif',
+'image/avif','application/pdf','video/mp4','video/webm','image/x-icon','image/vnd.microsoft.icon'])
+on conflict (id) do nothing;

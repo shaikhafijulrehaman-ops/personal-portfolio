@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+<defs><radialGradient id="g" cx="82%" cy="50%" r="82%"><stop stop-color="#68eed8" stop-opacity=".36"/><stop offset="1" stop-color="#68eed8" stop-opacity="0"/></radialGradient><pattern id="p" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#68eed8" opacity=".20"/></pattern></defs>
+<rect width="800" height="450" fill="#091628"/><rect width="800" height="450" fill="url(#g)"/><rect width="800" height="450" fill="url(#p)"/>
+<g font-family="Arial,sans-serif"><text x="56" y="152" fill="#68eed8" font-size="16" letter-spacing="3">LAP TIMER</text><text x="55" y="212" font-size="43" fill="#fff" font-weight="700">Stopwatch</text></g>
+<g transform="translate(510 125)" stroke="#68eed8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<circle r="149" cx="100" cy="100" opacity=".23" stroke-width="2"/><circle r="168" cx="100" cy="100" opacity=".12" stroke-width="2"/><circle cx="100" cy="110" r="67"/><path d="M100 43V20m-17-2h34m-17 92 29-32m22-10 17-18"/></g></svg>
