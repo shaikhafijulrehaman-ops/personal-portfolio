@@ -23,7 +23,6 @@
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/login", "destination": "/login.html" },
-    { "source": "/uxi", "destination": "/uxi.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

@@ -1,6 +1,6 @@
 // admin-js/api.js
 
-export const token = localStorage.getItem("admin_token");
+export const token = sessionStorage.getItem("admin_token") || localStorage.getItem("admin_token");
 
 // Toast Alerts helper
 export function showToast(message, type = "success") {
@@ -44,6 +44,7 @@ export async function apiRequest(url, options = {}) {
         
         // Handle unauthorized session logs
         if (res.status === 401 || res.status === 403) {
+            sessionStorage.removeItem("admin_token");
             localStorage.removeItem("admin_token");
             showToast("Session expired. Redirecting to login...", "error");
             setTimeout(() => {

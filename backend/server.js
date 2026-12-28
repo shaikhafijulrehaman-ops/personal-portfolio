@@ -348,7 +348,7 @@ app.get('/api/portfolio/all', async (req, res) => {
             supabase.from('contact_settings').select('*').limit(1).maybeSingle(),
             supabase.from('social_links').select('*').limit(1).maybeSingle(),
             supabase.from('seo_settings').select('*').limit(1).maybeSingle(),
-            getSettingsValue('website_settings', { portfolio_favicon_url: '', uxi_favicon_url: '', admin_favicon_url: '' }),
+            getSettingsValue('website_settings', { portfolio_favicon_url: '', admin_favicon_url: '' }),
             supabase.from('settings').select('value').eq('key', 'background_settings').maybeSingle()
         ]);
 
@@ -382,7 +382,7 @@ app.get('/api/hero', async (req, res) => {
             // Seed a default row if none exists
             const defaultHero = {
                 name: 'Shaik Hafijulrehaman',
-                tagline: 'AI/ML Student | Full Stack Web Developer | Co-Founder @ UXI',
+                tagline: 'AI/ML Student | Full Stack Web Developer',
                 description: 'I am a passionate Artificial Intelligence & Machine Learning student with a strong interest in Full Stack Development, AI Applications, and building scalable digital solutions.',
                 resume_url: 'resume.pdf',
                 avatar_url: 'images/removed_bg_hafi.png',
@@ -849,7 +849,7 @@ app.post('/api/seo', authenticateToken, async (req, res) => {
 // ==========================================
 app.get('/api/settings', async (req, res) => {
     try {
-        const value = await getSettingsValue('website_settings', { portfolio_favicon_url: '', uxi_favicon_url: '', admin_favicon_url: '' });
+        const value = await getSettingsValue('website_settings', { portfolio_favicon_url: '', admin_favicon_url: '' });
         res.json(value);
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -917,7 +917,7 @@ app.get('/api/backgrounds', async (req, res) => {
         if (data) return res.json(data.value);
         
         // Seed default
-        const defaultBgs = { hero_bg_type: 'image', hero_bg_image: '', hero_bg_video: '', hero_overlay_enable: false, hero_overlay_color: '#000000', hero_overlay_opacity: 50, about_bg_image: '', projects_bg_image: '', uxi_bg_image: '', contact_bg_image: '' };
+        const defaultBgs = { hero_bg_type: 'image', hero_bg_image: '', hero_bg_video: '', hero_overlay_enable: false, hero_overlay_color: '#000000', hero_overlay_opacity: 50, about_bg_image: '', projects_bg_image: '', contact_bg_image: '' };
         await setSettingsValue('background_settings', defaultBgs);
         res.json(defaultBgs);
     } catch (err) {
@@ -930,7 +930,7 @@ app.get('/api/settings/backgrounds', async (req, res) => {
         const { data } = await supabaseAdmin.from('settings').select('value').eq('key', 'background_settings').single();
         if (data) return res.json(data.value);
         
-        const defaultBgs = { hero_bg_type: 'image', hero_bg_image: '', hero_bg_video: '', hero_overlay_enable: false, hero_overlay_color: '#000000', hero_overlay_opacity: 50, about_bg_image: '', projects_bg_image: '', uxi_bg_image: '', contact_bg_image: '' };
+        const defaultBgs = { hero_bg_type: 'image', hero_bg_image: '', hero_bg_video: '', hero_overlay_enable: false, hero_overlay_color: '#000000', hero_overlay_opacity: 50, about_bg_image: '', projects_bg_image: '', contact_bg_image: '' };
         await setSettingsValue('background_settings', defaultBgs);
         res.json(defaultBgs);
     } catch (err) {
@@ -1171,12 +1171,6 @@ app.get('/api/media/usage', authenticateToken, async (req, res) => {
             .ilike('logo_url', regexTerm);
         if (timeline && timeline.length > 0) inUse.push('Timeline');
 
-        // Check Team Members
-        const { data: team } = await supabaseAdmin.from('team_members')
-            .select('*')
-            .ilike('photo_url', regexTerm);
-        if (team && team.length > 0) inUse.push('Team Members');
-
         res.json({ inUse: inUse.length > 0, sections: inUse, usages: inUse });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -1315,199 +1309,13 @@ app.post('/api/resume/upload', authenticateToken, upload.single('file'), async (
 });
 
 // ==========================================
-// CRUD: UXI STARTUP PAGE GENERAL INFO
-// ==========================================
-app.get('/api/uxi/general', async (req, res) => {
-    try {
-        const value = await getSettingsValue('uxi_general', {
-            logo_url: 'images/uxi_website.png',
-            about_copy: 'UXI (Unified eXperience Intelligence) co-founded by passionate developers building modern digital solutions.',
-            about_title: 'About UXI',
-            about_story: 'UXI co-founded by passionate developers building modern digital solutions.',
-            mission: 'To empower organizations with intelligence-driven experiences.',
-            vision: 'A future where technology and human experience blend seamlessly.',
-            founded_year: '2026',
-            email: 'contact@uxitech.in',
-            phone: '+91 9959593027',
-            location: 'Vijayawada, Andhra Pradesh, India',
-            website_link: 'https://uxitech.in',
-            hero_title: 'UXI',
-            hero_subtitle: 'Unified eXperience Intelligence',
-            hero_desc: 'Building modern digital experiences through AI, Web Development and scalable software solutions.',
-            linkedin: '#',
-            github: '#',
-            instagram: '#',
-            whatsapp: '#',
-            seo_title: 'UXI – Unified eXperience Intelligence',
-            seo_desc: 'Building modern digital experiences through AI, Web Development and scalable software solutions.',
-            seo_keywords: 'UXI, AI, Web Development',
-            footer_text: '© UXI – Unified eXperience Intelligence',
-            footer_btn_text: 'Visit UXITECH',
-            footer_btn_link: 'https://uxitech.in',
-            footer_tagline: 'Empowering the next generation of seamless web experiences.'
-        });
-        res.json(value);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/uxi/general', authenticateToken, async (req, res) => {
-    try {
-        await setSettingsValue('uxi_general', { ...await getSettingsValue('uxi_general'), ...req.body });
-        await logActivity('UXI', 'Updated UXI startup general settings details', req);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// ==========================================
-// CRUD: UXI STARTUP PAGE TEAM MEMBERS
-// ==========================================
-app.get('/api/uxi/team', async (req, res) => {
-    try {
-        const { data, error } = await supabase.from('team_members').select('*').order('display_order', { ascending: true });
-        if (error) throw error;
-        res.json(data);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.get('/api/uxi/team/:id', async (req, res) => {
-    try {
-        const { data, error } = await supabase.from('team_members').select('*').eq('id', req.params.id).single();
-        if (error) throw error;
-        res.json(data);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/uxi/team', authenticateToken, async (req, res) => {
-    try {
-        const { error } = await supabase.from('team_members').insert(req.body);
-        if (error) throw error;
-        await logActivity('UXI', `Created team member: ${req.body.name}`, req);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.put('/api/uxi/team/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body.orders ?? req.body;
-    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
-    try {
-        for (const [index, id] of orders.entries()) {
-            await supabase.from('team_members').update({ display_order: index }).eq('id', id).throwOnError();
-        }
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.put('/api/uxi/team/:id', authenticateToken, async (req, res) => {
-    try {
-        const { error } = await supabase.from('team_members').update(req.body).eq('id', req.params.id);
-        if (error) throw error;
-        await logActivity('UXI', `Updated team member ID: ${req.params.id}`, req);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.delete('/api/uxi/team/:id', authenticateToken, async (req, res) => {
-    try {
-        const { error } = await supabase.from('team_members').delete().eq('id', req.params.id);
-        if (error) throw error;
-        await logActivity('UXI', `Deleted team member ID: ${req.params.id}`, req);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// ==========================================
-// CRUD: UXI STARTUP PAGE PROJECTS
-// ==========================================
-app.get('/api/uxi/projects', async (req, res) => {
-    try {
-        const { data, error } = await supabase.from('uxi_projects').select('*').order('display_order', { ascending: true });
-        if (error) throw error;
-        res.json(data);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.get('/api/uxi/projects/:id', async (req, res) => {
-    try {
-        const { data, error } = await supabase.from('uxi_projects').select('*').eq('id', req.params.id).single();
-        if (error) throw error;
-        res.json(data);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.post('/api/uxi/projects', authenticateToken, async (req, res) => {
-    try {
-        const { error } = await supabase.from('uxi_projects').insert(req.body);
-        if (error) throw error;
-        await logActivity('UXI', `Created UXI project: ${req.body.name}`, req);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.put('/api/uxi/projects/reorder', authenticateToken, async (req, res) => {
-    const orders = req.body.orders ?? req.body;
-    if (!Array.isArray(orders)) return res.status(400).json({ error: 'Expected ordered IDs' });
-    try {
-        for (const [index, id] of orders.entries()) {
-            await supabase.from('uxi_projects').update({ display_order: index }).eq('id', id).throwOnError();
-        }
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.put('/api/uxi/projects/:id', authenticateToken, async (req, res) => {
-    try {
-        const { error } = await supabase.from('uxi_projects').update(req.body).eq('id', req.params.id);
-        if (error) throw error;
-        await logActivity('UXI', `Updated UXI project ID: ${req.params.id}`, req);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-app.delete('/api/uxi/projects/:id', authenticateToken, async (req, res) => {
-    try {
-        const { error } = await supabase.from('uxi_projects').delete().eq('id', req.params.id);
-        if (error) throw error;
-        await logActivity('UXI', `Deleted UXI project ID: ${req.params.id}`, req);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// ==========================================
 // SYSTEM EXPORTS & DATABASE BACKUPS SYSTEM
 // ==========================================
 
 // GET Database Export JSON Data
 app.get('/api/admin/export', authenticateToken, async (req, res) => {
     try {
-        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'uxi_projects'];
+        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings'];
         const dump = {};
         
         for (const table of tables) {
@@ -1548,7 +1356,7 @@ app.get('/api/admin/backups', authenticateToken, async (req, res) => {
 // POST create backup
 app.post('/api/admin/backup', authenticateToken, async (req, res) => {
     try {
-        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'team_members', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings', 'uxi_projects'];
+        const tables = ['hero', 'about', 'skills', 'projects', 'timeline', 'certificates', 'contact_settings', 'seo_settings', 'social_links', 'media_library', 'settings'];
         const dump = {};
         
         for (const table of tables) {

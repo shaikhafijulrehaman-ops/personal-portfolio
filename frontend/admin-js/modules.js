@@ -1,6 +1,6 @@
 // admin-js/modules.js
-import { apiRequest, showToast } from './api.js';
-import { openMediaPicker } from './media-picker.js?v=2';
+import { apiRequest, showToast } from './api.js?v=3';
+import { openMediaPicker } from './media-picker.js?v=3';
 
 // ==========================================
 // Reusable Premium Confirmation Dialog Helper
@@ -145,33 +145,6 @@ window.openCertModal = () => {
 };
 window.closeCertModal = () => {
     document.getElementById('cert-modal').classList.remove('active');
-    toggleBodyScrollLock();
-};
-
-window.openUXITeamModal = () => {
-    document.getElementById('uxi-team-modal-title').textContent = "Add Team Member";
-    document.getElementById('uxi-team-id').value = "";
-    document.getElementById('uxi-team-form').reset();
-    updateSelectorPreview('uxi-team-photo', '');
-    document.getElementById('uxi-team-modal').classList.add('active');
-    toggleBodyScrollLock();
-};
-window.closeUXITeamModal = () => {
-    document.getElementById('uxi-team-modal').classList.remove('active');
-    toggleBodyScrollLock();
-};
-
-window.openUXIProjectModal = () => {
-    document.getElementById('uxi-project-modal-title').textContent = "Add UXI Project";
-    document.getElementById('uxi-project-id').value = "";
-    document.getElementById('uxi-project-form').reset();
-    updateSelectorPreview('uxi-project-image', '');
-    window.toggleUXIProjectFields();
-    document.getElementById('uxi-project-modal').classList.add('active');
-    toggleBodyScrollLock();
-};
-window.closeUXIProjectModal = () => {
-    document.getElementById('uxi-project-modal').classList.remove('active');
     toggleBodyScrollLock();
 };
 
@@ -381,73 +354,6 @@ window.duplicateCertificate = async (id) => {
     } catch (err) {
         showToast("Duplication failed", "error");
     }
-};
-
-// UXI Team CRUD
-window.editTeamMember = async (id) => {
-    try {
-        const data = await apiRequest(`/api/uxi/team/${id}`);
-        if (data) {
-            document.getElementById('uxi-team-id').value = data._id;
-            document.getElementById('uxi-team-name').value = data.name || '';
-            document.getElementById('uxi-team-role').value = data.role || '';
-            document.getElementById('uxi-team-bio').value = data.bio || '';
-            document.getElementById('uxi-team-responsibilities').value = data.responsibilities || '';
-            document.getElementById('uxi-team-skills').value = data.skills ? data.skills.join(', ') : '';
-            document.getElementById('uxi-team-linkedin').value = data.linkedin_link || '';
-            updateSelectorPreview('uxi-team-photo', data.photo_url || '');
-            
-            document.getElementById('uxi-team-modal-title').textContent = "Edit UXI Team Member";
-            document.getElementById('uxi-team-modal').classList.add('active');
-            toggleBodyScrollLock();
-        }
-    } catch (e) {
-        showToast("Failed to fetch team member details", "error");
-    }
-};
-window.deleteTeamMember = (id) => {
-    confirmAction("Delete Team Member?", "Are you sure you want to delete this team member?", async () => {
-        await apiRequest(`/api/uxi/team/${id}`, { method: 'DELETE' });
-        showToast("Member deleted successfully", "success");
-        lazyLoaders.uxi();
-    });
-};
-
-// UXI Projects CRUD
-window.editUXIProject = async (id) => {
-    try {
-        const data = await apiRequest(`/api/uxi/projects/${id}`);
-        if (data) {
-            document.getElementById('uxi-project-id').value = data._id;
-            document.getElementById('uxi-project-name').value = data.name || '';
-            document.getElementById('uxi-project-status').value = data.status || 'Completed';
-            document.getElementById('uxi-project-desc').value = data.description || '';
-            document.getElementById('uxi-project-tech').value = data.technologies ? data.technologies.join(', ') : '';
-            updateSelectorPreview('uxi-project-image', data.image_url || '');
-            document.getElementById('uxi-project-github').value = data.github_link || '';
-            document.getElementById('uxi-project-live').value = data.live_link || '';
-            document.getElementById('uxi-project-completion-date').value = data.completion_date || '';
-            document.getElementById('uxi-project-dev-stage').value = data.dev_stage || 'Planning';
-            document.getElementById('uxi-project-expected-release').value = data.expected_release || '';
-            document.getElementById('uxi-project-progress-percent').value = data.progress_percent || '0';
-            document.getElementById('uxi-project-coming-soon').checked = !!data.coming_soon;
-            document.getElementById('uxi-project-expected-features').value = data.expected_features ? data.expected_features.join(', ') : '';
-            
-            document.getElementById('uxi-project-modal-title').textContent = "Edit UXI Project";
-            window.toggleUXIProjectFields();
-    document.getElementById('uxi-project-modal').classList.add('active');
-            toggleBodyScrollLock();
-        }
-    } catch (e) {
-        showToast("Failed to fetch UXI project details", "error");
-    }
-};
-window.deleteUXIProject = (id) => {
-    confirmAction("Delete UXI Project?", "Are you sure you want to delete this UXI project record?", async () => {
-        await apiRequest(`/api/uxi/projects/${id}`, { method: 'DELETE' });
-        showToast("Project deleted successfully", "success");
-        lazyLoaders.uxi();
-    });
 };
 
 // Mobile Nav Items
@@ -744,7 +650,6 @@ export const lazyLoaders = {
             updateSelectorPreview('bg-hero-video', bgs.hero_bg_video || '');
             updateSelectorPreview('bg-about-image', bgs.about_bg_image || '');
             updateSelectorPreview('bg-projects-image', bgs.projects_bg_image || '');
-            updateSelectorPreview('bg-uxi-image', bgs.uxi_bg_image || '');
             updateSelectorPreview('bg-contact-image', bgs.contact_bg_image || '');
             
             const overlayEnable = document.getElementById('bg-hero-overlay-enable');
@@ -774,7 +679,6 @@ export const lazyLoaders = {
                     hero_overlay_opacity: overlayOpacityInput ? parseInt(overlayOpacityInput.value) : 50,
                     about_bg_image: document.getElementById('bg-about-image').value,
                     projects_bg_image: document.getElementById('bg-projects-image').value,
-                    uxi_bg_image: document.getElementById('bg-uxi-image').value,
                     contact_bg_image: document.getElementById('bg-contact-image').value
                 };
             });
@@ -800,90 +704,6 @@ export const lazyLoaders = {
         } else {
             preview.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No resume file uploaded yet.</div>`;
         }
-    },
-
-    // ------------------------------------------
-    // MODULE: UXI
-    // ------------------------------------------
-    uxi: async () => {
-        const info = await apiRequest('/api/uxi/general');
-        if (info) {
-            updateSelectorPreview('uxi-logo', info.logo_url || '');
-            document.getElementById('uxi-about-copy').value = info.about_copy || '';
-            document.getElementById('uxi-mission').value = info.mission || '';
-            document.getElementById('uxi-vision').value = info.vision || '';
-            document.getElementById('uxi-founded-year').value = info.founded_year || '';
-            document.getElementById('uxi-website-link').value = info.website_link || '';
-            document.getElementById('uxi-email').value = info.email || '';
-            document.getElementById('uxi-phone').value = info.phone || '';
-            document.getElementById('uxi-location').value = info.location || '';
-            
-            document.getElementById('uxi-footer-company').value = info.footer_btn_text || '';
-            document.getElementById('uxi-footer-tagline').value = info.footer_tagline || '';
-            document.getElementById('uxi-footer-website').value = info.footer_btn_link || '';
-            document.getElementById('uxi-footer-copyright').value = info.footer_text || '';
-            
-            setupFormAutosave('uxi-general-form', '/api/uxi/general', () => ({
-                logo_url: document.getElementById('uxi-logo').value,
-                about_copy: document.getElementById('uxi-about-copy').value,
-                mission: document.getElementById('uxi-mission').value,
-                vision: document.getElementById('uxi-vision').value,
-                founded_year: document.getElementById('uxi-founded-year').value,
-                website_link: document.getElementById('uxi-website-link').value,
-                email: document.getElementById('uxi-email').value,
-                phone: document.getElementById('uxi-phone').value,
-                location: document.getElementById('uxi-location').value
-            }));
-            
-            setupFormAutosave('uxi-footer-form', '/api/uxi/general', () => ({
-                footer_btn_text: document.getElementById('uxi-footer-company').value,
-                footer_tagline: document.getElementById('uxi-footer-tagline').value,
-                footer_btn_link: document.getElementById('uxi-footer-website').value,
-                footer_text: document.getElementById('uxi-footer-copyright').value
-            }));
-        }
-        
-        // Load team members
-        const team = await apiRequest('/api/uxi/team');
-        const teamBody = document.getElementById('uxi-team-table-body');
-        teamBody.innerHTML = '';
-        team.forEach(m => {
-            const tr = document.createElement('tr');
-            tr.setAttribute('data-id', m._id);
-            tr.innerHTML = `
-                <td><i class="fa-solid fa-grip-vertical drag-handle"></i></td>
-                <td><img src="${m.photo_url || ''}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#1e293b;"></td>
-                <td><strong>${m.name}</strong></td>
-                <td>${m.role}</td>
-                <td class="actions-cell">
-                    <button class="btn-icon edit-btn" onclick="editTeamMember('${m._id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn-icon delete-btn" onclick="deleteTeamMember('${m._id}')"><i class="fa-solid fa-trash"></i></button>
-                </td>
-            `;
-            teamBody.appendChild(tr);
-        });
-        setupSortable('uxi-team-table-body', '/api/uxi/team/reorder');
-
-        // Load UXI projects
-        const uxiProjs = await apiRequest('/api/uxi/projects');
-        const uxiProjBody = document.getElementById('uxi-project-table-body');
-        uxiProjBody.innerHTML = '';
-        uxiProjs.forEach(p => {
-            const tr = document.createElement('tr');
-            tr.setAttribute('data-id', p._id);
-            tr.innerHTML = `
-                <td><i class="fa-solid fa-grip-vertical drag-handle"></i></td>
-                <td><strong>${p.name}</strong></td>
-                <td>${p.status === 'Completed' ? '<span class="badge-status badge-published">Completed</span>' : '<span class="badge-status badge-draft">Upcoming</span>'}</td>
-                <td>${p.progress_percent}%</td>
-                <td class="actions-cell">
-                    <button class="btn-icon edit-btn" onclick="editUXIProject('${p._id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn-icon delete-btn" onclick="deleteUXIProject('${p._id}')"><i class="fa-solid fa-trash"></i></button>
-                </td>
-            `;
-            uxiProjBody.appendChild(tr);
-        });
-        setupSortable('uxi-project-table-body', '/api/uxi/projects/reorder');
     },
 
     // ------------------------------------------
@@ -925,12 +745,10 @@ export const lazyLoaders = {
         const website = await apiRequest('/api/settings');
         if (website) {
             updateSelectorPreview('settings-portfolio-favicon', website.portfolio_favicon_url || '');
-            updateSelectorPreview('settings-uxi-favicon', website.uxi_favicon_url || '');
             updateSelectorPreview('settings-admin-favicon', website.admin_favicon_url || '');
             
             setupFormAutosave('settings-form', '/api/settings', () => ({
                 portfolio_favicon_url: document.getElementById('settings-portfolio-favicon').value,
-                uxi_favicon_url: document.getElementById('settings-uxi-favicon').value,
                 admin_favicon_url: document.getElementById('settings-admin-favicon').value
             }));
         }
@@ -1461,7 +1279,7 @@ window.createDatabaseBackup = async () => {
 };
 
 window.restoreDatabaseBackup = async (id) => {
-    confirmAction("Restore Database Snapshot?", "WARNING: This will overwrite all current website settings, team members, projects, achievements, and metadata. Proceed?", async () => {
+    confirmAction("Restore Database Snapshot?", "WARNING: This will overwrite all current website settings, projects, achievements, and metadata. Proceed?", async () => {
         showToast("Restoring database from snapshot...", "accent");
         await apiRequest(`/api/admin/restore/${id}`, { method: 'POST' });
         showToast("Database restored successfully! Reloading data...", "success");
@@ -1539,7 +1357,7 @@ if (credsForm) {
             showToast("Credentials updated successfully!", "success");
             document.getElementById('admin-password').value = ""; 
             if (data.token) {
-                localStorage.setItem("admin_token", data.token); 
+                (sessionStorage.getItem("admin_token") ? sessionStorage : localStorage).setItem("admin_token", data.token);
             }
             loadActivityLogs();
         } catch (err) {
@@ -1553,6 +1371,7 @@ window.logoutAllDevices = async () => {
     confirmAction("Sign Out from All Devices?", "Are you sure you want to invalidate all active device sessions?", async () => {
         await apiRequest('/api/admin/logout-all', { method: 'POST' });
         showToast("Logged out of all devices. Redirecting...", "success");
+        sessionStorage.removeItem("admin_token");
         localStorage.removeItem("admin_token");
         setTimeout(() => {
             window.location.href = "login.html";
@@ -1758,82 +1577,6 @@ if (certForm) {
     });
 }
 
-// Submit listener for UXI Team Member form
-const uxiTeamForm = document.getElementById('uxi-team-form');
-if (uxiTeamForm) {
-    uxiTeamForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('uxi-team-id').value;
-        const name = document.getElementById('uxi-team-name').value.trim();
-        const role = document.getElementById('uxi-team-role').value.trim();
-        const bio = document.getElementById('uxi-team-bio').value.trim();
-        const responsibilities = document.getElementById('uxi-team-responsibilities').value.trim();
-        const skillsStr = document.getElementById('uxi-team-skills').value.trim();
-        const linkedin_link = document.getElementById('uxi-team-linkedin').value.trim();
-        const photo_url = document.getElementById('uxi-team-photo').value;
-        
-        const skills = skillsStr.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        
-        const method = id ? 'PUT' : 'POST';
-        const url = id ? `/api/uxi/team/${id}` : '/api/uxi/team';
-        
-        try {
-            await apiRequest(url, {
-                method,
-                body: { name, role, bio, responsibilities, skills, linkedin_link, photo_url }
-            });
-            showToast(id ? "Team member updated successfully!" : "Team member added successfully!", "success");
-            window.closeUXITeamModal();
-            lazyLoaders.uxi();
-        } catch (err) {
-            showToast(err.message, "error");
-        }
-    });
-}
-
-// Submit listener for UXI Project form
-const uxiProjForm = document.getElementById('uxi-project-form');
-if (uxiProjForm) {
-    uxiProjForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const id = document.getElementById('uxi-project-id').value;
-        const name = document.getElementById('uxi-project-name').value.trim();
-        const status = document.getElementById('uxi-project-status').value;
-        const description = document.getElementById('uxi-project-desc').value.trim();
-        const techStr = document.getElementById('uxi-project-tech').value.trim();
-        const image_url = document.getElementById('uxi-project-image').value;
-        const github_link = document.getElementById('uxi-project-github').value.trim();
-        const live_link = document.getElementById('uxi-project-live').value.trim();
-        const completion_date = document.getElementById('uxi-project-completion-date').value;
-        const dev_stage = document.getElementById('uxi-project-dev-stage').value;
-        const expected_release = document.getElementById('uxi-project-expected-release').value;
-        const progress_percent = parseInt(document.getElementById('uxi-project-progress-percent').value) || 0;
-        const coming_soon = document.getElementById('uxi-project-coming-soon').checked;
-        const expected_features_str = document.getElementById('uxi-project-expected-features').value.trim();
-        
-        const technologies = techStr.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        const expected_features = expected_features_str.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        
-        const method = id ? 'PUT' : 'POST';
-        const url = id ? `/api/uxi/projects/${id}` : '/api/uxi/projects';
-        
-        try {
-            await apiRequest(url, {
-                method,
-                body: {
-                    name, status, description, technologies, image_url, github_link, live_link,
-                    completion_date, dev_stage, expected_release, progress_percent, coming_soon, expected_features
-                }
-            });
-            showToast(id ? "UXI project updated successfully!" : "UXI project added successfully!", "success");
-            window.closeUXIProjectModal();
-            lazyLoaders.uxi();
-        } catch (err) {
-            showToast(err.message, "error");
-        }
-    });
-}
-
 // Submit listener for Mobile Nav FAB Item form
 const mobileItemForm = document.getElementById('mobilenav-item-form');
 if (mobileItemForm) {
@@ -1937,7 +1680,6 @@ function toggleStatusFields(prefix) {
     }
 }
 window.toggleProjectFields = () => toggleStatusFields('');
-window.toggleUXIProjectFields = () => toggleStatusFields('uxi-');
 window.openCreateFolderModal = window.createNewFolder;
 window.updateHeroLivePreview = () => {
     const value = name => field('hero-' + name).value;

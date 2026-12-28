@@ -37,9 +37,6 @@ create table if not exists public.projects (
  coming_soon boolean default false, expected_features text[], is_featured boolean default false,
  display_order integer default 0, is_visible boolean default true
 );
-create table if not exists public.uxi_projects (
- like public.projects including defaults including constraints, primary key(id), description text
-);
 create table if not exists public.timeline (
  id uuid primary key default gen_random_uuid(), title text, company text, description text,
  start_date text, end_date text, badge text, logo_url text, display_order integer default 0, is_visible boolean default true
@@ -47,10 +44,6 @@ create table if not exists public.timeline (
 create table if not exists public.certificates (
  id uuid primary key default gen_random_uuid(), title text, organization text, issue_date text,
  credential_link text, image_url text, display_order integer default 0, is_visible boolean default true
-);
-create table if not exists public.team_members (
- id uuid primary key default gen_random_uuid(), name text, role text, bio text, responsibilities text,
- skills text[], linkedin_link text, github_link text, photo_url text, display_order integer default 0
 );
 create table if not exists public.contact_settings (
  id uuid primary key default gen_random_uuid(), phone text, email text, location text
@@ -69,7 +62,7 @@ do $$
 declare t text;
 begin
  foreach t in array array['admin_users','profiles','activity_log','settings','hero','about','skills','projects',
- 'uxi_projects','timeline','certificates','team_members','contact_settings','social_links','seo_settings','media_library']
+ 'timeline','certificates','contact_settings','social_links','seo_settings','media_library']
  loop
    execute format('alter table public.%I enable row level security', t);
    execute format('revoke all on public.%I from public, anon, authenticated', t);
@@ -82,8 +75,8 @@ returns void language plpgsql security invoker set search_path = '' as $$
 declare t text;
 begin
  if jsonb_typeof(snapshot) is distinct from 'object' then raise exception 'Invalid snapshot'; end if;
- foreach t in array array['hero','about','skills','projects','uxi_projects','timeline','certificates',
- 'team_members','contact_settings','social_links','seo_settings','media_library','settings']
+ foreach t in array array['hero','about','skills','projects','timeline','certificates',
+ 'contact_settings','social_links','seo_settings','media_library','settings']
  loop
    if not snapshot ? t then continue; end if;
    if jsonb_typeof(snapshot -> t) <> 'array' then raise exception 'Invalid collection %', t; end if;

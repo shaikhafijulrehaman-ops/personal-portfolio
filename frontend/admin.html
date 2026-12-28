@@ -7,7 +7,7 @@
     
     <!-- Dynamic Favicon -->
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f172a'/%3E%3Ctext y='.78em' x='50%25' font-size='60' text-anchor='middle'%3E⚙️%3C/text%3E%3C/svg%3E">
-    <script src="config.js?v=2"></script>
+    <script src="config.js?v=3"></script>
     <script>
         fetch('/api/settings')
             .then(res => res.json())
@@ -45,7 +45,6 @@
             <li data-module="media"><a href="#media"><i class="fa-solid fa-images"></i> Media Manager</a></li>
             <li data-module="backgrounds"><a href="#backgrounds"><i class="fa-solid fa-photo-film"></i> Background Manager</a></li>
             <li data-module="resume"><a href="#resume"><i class="fa-solid fa-file-pdf"></i> Resume Settings</a></li>
-            <li data-module="uxi"><a href="#uxi"><i class="fa-solid fa-rocket"></i> UXI Startup</a></li>
             <li data-module="mobilenav"><a href="#mobilenav"><i class="fa-solid fa-compass"></i> Mobile Navigation</a></li>
             <li data-module="settings"><a href="#settings"><i class="fa-solid fa-gears"></i> Settings</a></li>
             <li data-module="activity"><a href="#activity"><i class="fa-solid fa-clock-rotate-left"></i> Activity Log</a></li>
@@ -733,21 +732,6 @@
                         </div>
 
                         <div class="form-group">
-                            <label>UXI Startup Page Background</label>
-                            <div class="image-selector-widget" data-target="bg-uxi-image">
-                                <div class="selector-preview-container" id="bg-uxi-image-preview">
-                                    <i class="fa-solid fa-image"></i>
-                                </div>
-                                <div class="selector-actions">
-                                    <button type="button" class="btn-select" onclick="openMediaPicker('bg-uxi-image')"><i class="fa-solid fa-photo-film"></i> Select Image</button>
-                                    <button type="button" class="btn-remove" onclick="removeSelectedImage('bg-uxi-image')"><i class="fa-solid fa-trash-can"></i> Remove</button>
-                                    <div class="selector-info" id="bg-uxi-image-info">No image selected</div>
-                                </div>
-                                <input type="hidden" id="bg-uxi-image">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
                             <label>Contact Section Background</label>
                             <div class="image-selector-widget" data-target="bg-contact-image">
                                 <div class="selector-preview-container" id="bg-contact-image-preview">
@@ -785,143 +769,6 @@
                     <div class="form-actions">
                         <button class="btn-primary" id="btn-upload-resume"><i class="fa-solid fa-file-arrow-up"></i> Upload and Save Resume</button>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================
-             MODULE: UXI Startup Management
-             ======================================================== -->
-        <section id="module-uxi" class="dashboard-module">
-            <div class="admin-card" style="margin-bottom: 25px;">
-                <h3 style="font-family: 'Orbitron', sans-serif; margin-bottom: 20px; color: var(--accent);">UXI Startup General Information</h3>
-                <form id="uxi-general-form">
-                    <div class="form-grid">
-                        <div class="form-group full-width">
-                            <label>UXI Transparent Background Logo (Recommended: light-colored SVG/PNG)</label>
-                            <div class="image-selector-widget" data-target="uxi-logo">
-                                <div class="selector-preview-container" id="uxi-logo-preview">
-                                    <i class="fa-solid fa-image"></i>
-                                </div>
-                                <div class="selector-actions">
-                                    <button type="button" class="btn-select" onclick="openMediaPicker('uxi-logo')"><i class="fa-solid fa-photo-film"></i> Select Image</button>
-                                    <button type="button" class="btn-remove" onclick="removeSelectedImage('uxi-logo')"><i class="fa-solid fa-trash-can"></i> Remove</button>
-                                    <div class="selector-info" id="uxi-logo-info">No image selected</div>
-                                </div>
-                                <input type="hidden" id="uxi-logo">
-                            </div>
-                        </div>
-                        <div class="form-group full-width">
-                            <label for="uxi-about-copy">About UXI Description</label>
-                            <textarea id="uxi-about-copy" rows="3" required></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-mission">Mission Statement</label>
-                            <input type="text" id="uxi-mission" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-vision">Vision Statement</label>
-                            <input type="text" id="uxi-vision" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-founded-year">Founded Year</label>
-                            <input type="text" id="uxi-founded-year" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-website-link">Official Website URL</label>
-                            <input type="text" id="uxi-website-link" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-email">Contact Email</label>
-                            <input type="email" id="uxi-email" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-phone">Contact Phone</label>
-                            <input type="text" id="uxi-phone" required>
-                        </div>
-                        <div class="form-group full-width">
-                            <label for="uxi-location">Office Location</label>
-                            <input type="text" id="uxi-location" required>
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save UXI General Settings</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- UXI Footer settings -->
-            <div class="admin-card" style="margin-bottom: 25px;">
-                <h3 style="font-family: 'Orbitron', sans-serif; margin-bottom: 20px; color: var(--accent);">UXI Footer Settings</h3>
-                <form id="uxi-footer-form">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="uxi-footer-company">Company Name</label>
-                            <input type="text" id="uxi-footer-company" placeholder="e.g. UXI Technologies" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-footer-tagline">Footer Tagline</label>
-                            <input type="text" id="uxi-footer-tagline" placeholder="e.g. Empowering the next generation..." required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-footer-website">Website URL (Navigation Destination)</label>
-                            <input type="url" id="uxi-footer-website" placeholder="e.g. https://uxitech.in" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="uxi-footer-copyright">Copyright Text</label>
-                            <input type="text" id="uxi-footer-copyright" placeholder="e.g. © 2026 UXI Startup. All rights reserved." required>
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save UXI Footer Settings</button>
-                    </div>
-                </form>
-            </div>
-
-            <div class="admin-card" style="margin-bottom: 25px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h3 style="font-family: 'Orbitron', sans-serif;">UXI Team Members</h3>
-                    <button class="btn-primary" onclick="openUXITeamModal()"><i class="fa-solid fa-plus"></i> Add Team Member</button>
-                </div>
-                <div class="table-responsive">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th width="40">Sort</th>
-                                <th>Photo</th>
-                                <th>Name</th>
-                                <th>Role</th>
-                                <th>LinkedIn</th>
-                                <th width="100">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="uxi-team-table-body">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="admin-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h3 style="font-family: 'Orbitron', sans-serif;">UXI Startup Projects</h3>
-                    <button class="btn-primary" onclick="openUXIProjectModal()"><i class="fa-solid fa-plus"></i> Add UXI Project</button>
-                </div>
-                <div class="table-responsive">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th width="40">Sort</th>
-                                <th>Name</th>
-                                <th>Description</th>
-                                <th>Status</th>
-                                <th width="100">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="uxi-project-table-body">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
                 </div>
             </div>
         </section>
@@ -1096,28 +943,6 @@
                                     </div>
                                 </div>
                                 <input type="hidden" id="settings-portfolio-favicon">
-                            </div>
-                        </div>
-
-                        <!-- UXI Favicon -->
-                        <div class="form-group">
-                            <label style="font-weight: 600; margin-bottom: 8px; display: block;">UXI Page Favicon</label>
-                            <div class="image-selector-widget" data-target="settings-uxi-favicon">
-                                <div class="selector-preview-container" id="settings-uxi-favicon-preview">
-                                    <!-- Fallback SVG gets loaded here -->
-                                </div>
-                                <div style="display: flex; flex-direction: column; gap: 8px;">
-                                    <div style="display: flex; gap: 8px;">
-                                        <button type="button" class="btn-select" onclick="openMediaPicker('settings-uxi-favicon')"><i class="fa-solid fa-photo-film"></i> Select Image</button>
-                                        <button type="button" class="btn-remove" onclick="removeSelectedImage('settings-uxi-favicon')"><i class="fa-solid fa-trash-can"></i> Remove</button>
-                                    </div>
-                                    <div class="direct-upload-box" style="display: flex; align-items: center; gap: 8px; margin-top: 5px;">
-                                        <input type="file" id="upload-uxi-favicon" accept="image/*" style="display: none;" onchange="handleDirectFaviconUpload(this, 'settings-uxi-favicon')">
-                                        <button type="button" class="btn-select" onclick="document.getElementById('upload-uxi-favicon').click()" style="background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4);"><i class="fa-solid fa-upload"></i> Upload Logo</button>
-                                        <div class="selector-info" id="settings-uxi-favicon-info">No image selected</div>
-                                    </div>
-                                </div>
-                                <input type="hidden" id="settings-uxi-favicon">
                             </div>
                         </div>
 
@@ -1672,166 +1497,11 @@
             </div>
         </div>
     </div>
-    <!-- ========================================================
-         MODAL: UXI Team Member Edit/Add
-         ======================================================== -->
-    <div class="modal-overlay" id="uxi-team-modal">
-        <div class="admin-card modal-content" style="max-width: 650px;">
-            <div class="modal-header">
-                <h3 id="uxi-team-modal-title">Add UXI Team Member</h3>
-                <button class="btn-icon" onclick="closeUXITeamModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="uxi-team-form">
-                <input type="hidden" id="uxi-team-id">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="uxi-team-name">Full Name</label>
-                        <input type="text" id="uxi-team-name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="uxi-team-role">Role / Designation</label>
-                        <input type="text" id="uxi-team-role" required>
-                    </div>
-                    <div class="form-group full-width">
-                        <label for="uxi-team-bio">Short Bio</label>
-                        <textarea id="uxi-team-bio" rows="2"></textarea>
-                    </div>
-                    <div class="form-group full-width">
-                        <label for="uxi-team-responsibilities">Key Responsibilities</label>
-                        <input type="text" id="uxi-team-responsibilities" placeholder="E.g., Leading AI strategy and full-stack development">
-                    </div>
-                    <div class="form-group">
-                        <label for="uxi-team-skills">Skills (comma separated)</label>
-                        <input type="text" id="uxi-team-skills" placeholder="React, Python, Machine Learning">
-                    </div>
-                    <div class="form-group">
-                        <label for="uxi-team-linkedin">LinkedIn Profile URL</label>
-                        <input type="text" id="uxi-team-linkedin" placeholder="https://www.linkedin.com/in/username">
-                    </div>
-                    <div class="form-group">
-                        <label>Profile Photo</label>
-                        <div class="image-selector-widget" data-target="uxi-team-photo">
-                            <div class="selector-preview-container" id="uxi-team-photo-preview">
-                                <i class="fa-solid fa-image"></i>
-                            </div>
-                            <div class="selector-actions">
-                                <button type="button" class="btn-select" onclick="openMediaPicker('uxi-team-photo')"><i class="fa-solid fa-photo-film"></i> Select Image</button>
-                                <button type="button" class="btn-remove" onclick="removeSelectedImage('uxi-team-photo')"><i class="fa-solid fa-trash-can"></i> Remove</button>
-                                <div class="selector-info" id="uxi-team-photo-info">No image selected</div>
-                            </div>
-                            <input type="hidden" id="uxi-team-photo">
-                        </div>
-                    </div>
-                </div>
-                <div class="form-actions" style="justify-content: flex-end;">
-                    <button type="button" class="btn-secondary" onclick="closeUXITeamModal()">Cancel</button>
-                    <button type="submit" class="btn-primary">Save Member</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ========================================================
-         MODAL: UXI Project Edit/Add
-         ======================================================== -->
-    <div class="modal-overlay" id="uxi-project-modal">
-        <div class="admin-card modal-content" style="max-width: 750px;">
-            <div class="modal-header">
-                <h3 id="uxi-project-modal-title">Add UXI Project</h3>
-                <button class="btn-icon" onclick="closeUXIProjectModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form id="uxi-project-form">
-                <input type="hidden" id="uxi-project-id">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="uxi-project-name">Project Name</label>
-                        <input type="text" id="uxi-project-name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="uxi-project-status">Status</label>
-                        <select id="uxi-project-status" onchange="toggleUXIProjectFields()" required>
-                            <option value="Completed">Completed</option>
-                            <option value="Upcoming">Upcoming</option>
-                        </select>
-                    </div>
-                    <div class="form-group full-width">
-                        <label for="uxi-project-desc">Description</label>
-                        <textarea id="uxi-project-desc" rows="3" required></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="uxi-project-tech">Tech Stack (comma separated)</label>
-                        <input type="text" id="uxi-project-tech" placeholder="React, Node.js, TensorFlow" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Project Card Image</label>
-                        <div class="image-selector-widget" data-target="uxi-project-image">
-                            <div class="selector-preview-container" id="uxi-project-image-preview">
-                                <i class="fa-solid fa-image"></i>
-                            </div>
-                            <div class="selector-actions">
-                                <button type="button" class="btn-select" onclick="openMediaPicker('uxi-project-image')"><i class="fa-solid fa-photo-film"></i> Select Image</button>
-                                <button type="button" class="btn-remove" onclick="removeSelectedImage('uxi-project-image')"><i class="fa-solid fa-trash-can"></i> Remove</button>
-                                <div class="selector-info" id="uxi-project-image-info">No image selected</div>
-                            </div>
-                            <input type="hidden" id="uxi-project-image">
-                        </div>
-                    </div>
-                    <!-- Completed UXI Projects specific fields -->
-                    <div class="form-group uxi-completed-only-field">
-                        <label for="uxi-project-github">GitHub Link</label>
-                        <input type="text" id="uxi-project-github">
-                    </div>
-                    <div class="form-group uxi-completed-only-field">
-                        <label for="uxi-project-live">Live Demo Link</label>
-                        <input type="text" id="uxi-project-live">
-                    </div>
-                    <div class="form-group uxi-completed-only-field">
-                        <label for="uxi-project-completion-date">Completion Date (e.g. June 2026)</label>
-                        <input type="text" id="uxi-project-completion-date" placeholder="June 2026">
-                    </div>
-                    <!-- Upcoming UXI Projects specific fields -->
-                    <div class="form-group uxi-upcoming-only-field">
-                        <label for="uxi-project-dev-stage">Development Stage</label>
-                        <select id="uxi-project-dev-stage">
-                            <option value="Planning">Planning</option>
-                            <option value="UI Design">UI Design</option>
-                            <option value="Development">Development</option>
-                            <option value="Testing">Testing</option>
-                        </select>
-                    </div>
-                    <div class="form-group uxi-upcoming-only-field">
-                        <label for="uxi-project-expected-release">Expected Release (e.g. Dec 2026)</label>
-                        <input type="text" id="uxi-project-expected-release" placeholder="Dec 2026">
-                    </div>
-                    <div class="form-group uxi-upcoming-only-field">
-                        <label for="uxi-project-progress-percent">Progress Percent (0-100)</label>
-                        <input type="number" id="uxi-project-progress-percent" min="0" max="100" value="0">
-                    </div>
-                    <div class="form-group uxi-upcoming-only-field">
-                        <label>Coming Soon Badge</label>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="uxi-project-coming-soon">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                    <div class="form-group full-width">
-                        <label for="uxi-project-expected-features">Expected Features (comma separated)</label>
-                        <input type="text" id="uxi-project-expected-features" placeholder="Feature 1, Feature 2, Feature 3">
-                    </div>
-                </div>
-                <div class="form-actions" style="justify-content: flex-end;">
-                    <button type="button" class="btn-secondary" onclick="closeUXIProjectModal()">Cancel</button>
-                    <button type="submit" class="btn-primary">Save Project</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- Sortable CDN for Drag and Drop -->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 
     <!-- Admin dashboard core client-side controller script -->
-    <script type="module" src="admin-js/app.js?v=2"></script>
+    <script type="module" src="admin-js/app.js?v=3"></script>
 
     <!-- Reusable Premium Confirmation Modal HTML -->
     <div class="modal-overlay" id="confirm-modal-overlay">

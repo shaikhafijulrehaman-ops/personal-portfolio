@@ -1,6 +1,6 @@
 // admin-js/app.js
-import { token, apiRequest, showToast } from './api.js';
-import { lazyLoaders } from './modules.js?v=2';
+import { token, apiRequest, showToast } from './api.js?v=3';
+import { lazyLoaders } from './modules.js?v=3';
 
 // Global check: if no token, redirect immediately
 if (!token) {
@@ -25,7 +25,6 @@ if (!token) {
         media: { title: "Media Manager", subtitle: "Manage your portfolio graphics assets. Upload files directly." },
         backgrounds: { title: "Background Manager", subtitle: "Configure dynamic image or video backgrounds for each page section." },
         resume: { title: "Resume Settings", subtitle: "Upload or replace your resume PDF file for download actions." },
-        uxi: { title: "UXI Startup Settings", subtitle: "Configure General Startup Info, Team Members, and UXI Projects." },
         mobilenav: { title: "Mobile Navigation Settings", subtitle: "Configure dynamic compact mobile headers and floating nav buttons." },
         settings: { title: "Settings", subtitle: "Configure dynamic favicons, admin credentials, database backups, and data exports." },
         activity: { title: "Activity Log", subtitle: "Inspect administrator events, modifications, uploads, and publish actions." }
@@ -92,6 +91,7 @@ if (!token) {
             clearTimeout(inactivityTimer);
             inactivityTimer = setTimeout(() => {
                 showToast("Session expired due to inactivity. Redirecting to login...", "error");
+                sessionStorage.removeItem("admin_token");
                 localStorage.removeItem("admin_token");
                 setTimeout(() => {
                     window.location.href = "login.html";
@@ -165,6 +165,7 @@ if (!token) {
     const logoutBtn = document.getElementById("btn-logout");
     if (logoutBtn) {
         logoutBtn.addEventListener("click", () => {
+            sessionStorage.removeItem("admin_token");
             localStorage.removeItem("admin_token");
             window.location.href = "login.html";
         });

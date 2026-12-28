@@ -7,7 +7,7 @@
     <script src="config.js?v=2"></script>
     
     <!-- CSS Stylesheets -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
     
     <!-- CDN Libraries -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -69,7 +69,7 @@
                 </div>
                 <h3>Building &nbsp;<span class="typing-text"></span></h3>
                 <div class="tagline-bullet-list">
-                    AI/ML Student <span>•</span> Full Stack Developer <span>•</span> Co-Founder @ UXI
+                    AI/ML Student <span>•</span> Full Stack Developer
                 </div>
                 <p>
                     I am a passionate Artificial Intelligence & Machine Learning student with a strong interest in Full Stack Development, AI Applications, and building scalable digital solutions. I enjoy solving real-world problems through clean code, modern technologies, and innovative thinking.
@@ -78,7 +78,6 @@
                     <a href="#projects"><i class="fa-solid fa-briefcase"></i> View Projects</a>
                     <a id="resume-link" href="resume.pdf" class="btn-secondary" target="_blank" download="Shaik Hafijul Rehaman — Resume.pdf"><i class="fa-solid fa-file-arrow-down"></i> Download Resume</a>
                     <a href="#contact" class="btn-secondary"><i class="fa-solid fa-paper-plane"></i> Contact Me</a>
-                    <a href="uxi.html" class="btn-uxi"><i class="fa-solid fa-rocket"></i> UXI-Unified eXperience Intelligence</a>
                 </div>
             </div>
             <div class="hero-avatar" data-aos="fade-left" data-aos-duration="1000">
@@ -313,21 +312,6 @@
     <!-- Contact Section -->
     <section class="contact-section" id="contact">
         <h2 class="section-title" data-aos="fade-up">Get In Touch</h2>
-
-        <!-- UXI Landing Page CTA Card -->
-        <div class="uxi-cta-container" data-aos="fade-up">
-            <div class="uxi-cta-card glass-card">
-                <div class="uxi-cta-text">
-                    <h3>UXI &ndash; Unified eXperience Intelligence</h3>
-                    <p>Co-Founded by passionate developers building modern digital solutions.</p>
-                </div>
-                <div class="uxi-cta-action">
-                    <a href="uxi.html" class="btn-primary btn-explore-uxi">
-                        Explore UXI <i class="fa-solid fa-arrow-right-long"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
 
         <div class="contact-content">
             <div class="contact-info" data-aos="fade-right" data-aos-duration="1000">
@@ -991,7 +975,8 @@
                 };
 
                 // STALE-WHILE-REVALIDATE CACHE STRATEGY
-                const cachedDataStr = localStorage.getItem('portfolio_cache');
+                localStorage.removeItem('portfolio_cache');
+                const cachedDataStr = localStorage.getItem('portfolio_cache_v3');
                 if (cachedDataStr) {
                     try {
                         const cachedData = JSON.parse(cachedDataStr);
@@ -1011,7 +996,7 @@
                     populateSections(data);
                     
                     // Save to local storage cache for next instant load
-                    localStorage.setItem('portfolio_cache', JSON.stringify(data));
+                    localStorage.setItem('portfolio_cache_v3', JSON.stringify(data));
                 } catch (err) {
                     console.error("Error loading server dynamic database API records. Using defaults.", err);
                 }
@@ -1030,17 +1015,6 @@
 
             // Trigger dynamic load
             loadDynamicPortfolio();
-
-            // Page fade out transition on UXI links
-            document.querySelectorAll('a[href="uxi.html"]').forEach(link => {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    document.body.classList.add('fade-out');
-                    setTimeout(() => {
-                        window.location.href = 'uxi.html';
-                    }, 500);
-                });
-            });
 
             // 10. Handle Contact Form Submission & Success Redirect Feedback
             const redirectUrlEl = document.getElementById('form-redirect-url');

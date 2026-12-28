@@ -13,7 +13,7 @@ async function seedSupabaseDatabase() {
         if (heroCount === 0) {
             await supabaseAdmin.from('hero').insert({
                 name: 'Shaik Hafijulrehaman',
-                tagline: 'AI/ML Student | Full Stack Web Developer | Co-Founder @ UXI',
+                tagline: 'AI/ML Student | Full Stack Web Developer',
                 description: 'I am a passionate Artificial Intelligence & Machine Learning student with a strong interest in Full Stack Development, AI Applications, and building scalable digital solutions.',
                 resume_url: 'resume.pdf',
                 avatar_url: 'images/removed_bg_hafi.png',
@@ -69,7 +69,6 @@ async function seedSupabaseDatabase() {
         const { count: projectsCount } = await supabaseAdmin.from('projects').select('*', { count: 'exact', head: true }).throwOnError();
         if (projectsCount === 0) {
             const defaultProjects = [
-                { name: 'Unified Experience Intelligence', short_desc: 'Co-founded UXI, an AI-powered experience management suite.', technologies: ['React', 'Node.js', 'Supabase'], category: 'Full Stack', github_link: '', live_link: '/uxi', image_url: 'images/uxi_website.png', is_featured: true, display_order: 1 },
                 { name: 'Personal Portfolio CMS', short_desc: 'Custom-built portfolio manager with safe uploads and media picker.', technologies: ['HTML', 'CSS', 'JavaScript'], category: 'Frontend', github_link: 'https://github.com/shaikhafijulrehaman-ops/personal-portfolio', live_link: 'https://personal-portfolio-ivory-sigma-41.vercel.app/', image_url: 'images/Pro1.png', is_featured: true, display_order: 2 }
             ];
             await supabaseAdmin.from('projects').insert(defaultProjects).throwOnError();
@@ -88,26 +87,6 @@ async function seedSupabaseDatabase() {
             ];
             await supabaseAdmin.from('timeline').insert(defaultTimeline).throwOnError();
             console.log("Seeded default timeline.");
-        }
-
-        // 10. Seed Team Members
-        const { count: teamCount } = await supabaseAdmin.from('team_members').select('*', { count: 'exact', head: true }).throwOnError();
-        if (teamCount === 0) {
-            const defaultUXITeam = [
-                {
-                    name: 'Shaik Hafijulrehaman',
-                    role: 'Co-Founder & AI/ML Lead',
-                    bio: 'AI/ML student and Full-Stack Developer passionate about designing and building intelligent web experiences.',
-                    responsibilities: 'Overseeing technical architecture, developing AI pipelines, and leading front-end integration.',
-                    skills: ['Python', 'Machine Learning', 'React', 'Node.js', 'MongoDB'],
-                    linkedin_link: 'https://www.linkedin.com/in/shaik-hafijulrehaman-b78793358',
-                    github_link: 'https://github.com/shaikhafijulrehaman-ops',
-                    photo_url: 'images/removed_bg_hafi.png',
-                    display_order: 1
-                },
-            ];
-            await supabaseAdmin.from('team_members').insert(defaultUXITeam).throwOnError();
-            console.log("Seeded default team members.");
         }
 
         // 11. Seed Contact Settings
@@ -149,7 +128,6 @@ async function seedSupabaseDatabase() {
         if (!websiteData) {
             await setSettingsValue('website_settings', {
                 portfolio_favicon_url: '',
-                uxi_favicon_url: '',
                 admin_favicon_url: ''
             });
             console.log("Seeded website settings.");
@@ -166,7 +144,6 @@ async function seedSupabaseDatabase() {
                 hero_overlay_opacity: 50,
                 about_bg_image: '',
                 projects_bg_image: '',
-                uxi_bg_image: '',
                 contact_bg_image: ''
             });
             console.log("Seeded backgrounds settings.");
@@ -211,38 +188,6 @@ async function seedSupabaseDatabase() {
                 }))
             });
             console.log("Seeded mobile navigation settings.");
-        }
-
-        const { data: uxiGenData } = await supabaseAdmin.from('settings').select('*').eq('key', 'uxi_general').single();
-        if (!uxiGenData) {
-            await setSettingsValue('uxi_general', {
-                logo_url: 'images/uxi_website.png',
-                about_copy: 'UXI (Unified eXperience Intelligence) co-founded by passionate developers building modern digital solutions. We focus on integrating cutting edge Artificial Intelligence and Machine Learning techniques into seamless, intuitive user experiences.',
-                about_title: 'About UXI',
-                about_story: 'UXI co-founded by passionate developers building modern digital solutions.',
-                mission: 'To empower organizations with intelligence-driven, premium user experience solutions.',
-                vision: 'A future where design, intelligence, and code merge into invisible yet powerful human-computer interactions.',
-                founded_year: '2026',
-                email: 'contact@uxitech.in',
-                phone: '+91 9959593027',
-                location: 'Vijayawada, Andhra Pradesh, India',
-                website_link: 'https://uxitech.in',
-                hero_title: 'UXI',
-                hero_subtitle: 'Unified eXperience Intelligence',
-                hero_desc: 'Building modern digital experiences through AI, Web Development and scalable software solutions.',
-                linkedin: '#',
-                github: '#',
-                instagram: '#',
-                whatsapp: '#',
-                seo_title: 'UXI – Unified eXperience Intelligence',
-                seo_desc: 'Building modern digital experiences through AI, Web Development and scalable software solutions.',
-                seo_keywords: 'UXI, AI, Web Development',
-                footer_text: '© UXI – Unified eXperience Intelligence',
-                footer_btn_text: 'Visit UXITECH',
-                footer_btn_link: 'https://uxitech.in',
-                footer_tagline: 'Empowering the next generation of seamless web experiences.'
-            });
-            console.log("Seeded UXI general settings.");
         }
 
         console.log("Supabase database seeding run completed successfully.");
