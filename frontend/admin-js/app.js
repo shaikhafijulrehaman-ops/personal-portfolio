@@ -1,6 +1,6 @@
 // admin-js/app.js
 import { token, apiRequest, showToast } from './api.js?v=3';
-import { lazyLoaders } from './modules.js?v=7';
+import { lazyLoaders } from './modules.js?v=8';
 
 // Global check: if no token, redirect immediately
 if (!token) {

@@ -738,6 +738,55 @@ app.delete('/api/certificates/:id', authenticateToken, async (req, res) => {
 // ==========================================
 // CRUD: CONTACT SETTINGS
 // ==========================================
+const inbox = supabase.storage.from('portfolio-inbox');
+const limits = new Map();
+app.post('/api/messages', async (req, res) => {
+    const body = req.body || {};
+    if (!req.is('application/json') || body._honey) return res.sendStatus(400);
+    const fields = {};
+    for (const [key, max] of Object.entries({name:100,email:254,subject:160,message:5000})) {
+        const value = typeof body[key] === 'string' ? body[key].trim() : '';
+        if (!value || value.length > max || (key !== 'message' && /[\r\n]/.test(value))) {
+            return res.sendStatus(400);
+        }
+        fields[key] = value;
+    }
+    if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(fields.email)) return res.sendStatus(400);
+    const ip = req.get('x-vercel-forwarded-for') || req.ip;
+    const now = Date.now();
+    for (const [key, value] of limits) if (value.until <= now) limits.delete(key);
+    const limit = limits.get(ip) || {count:0,until:now+60000};
+    if (++limit.count > 5) return res.sendStatus(429);
+    limits.set(ip,limit);
+    try {
+        const key = now + '-' + require('node:crypto').randomUUID() + '.json';
+        const record = JSON.stringify({...fields, received:new Date(now).toISOString()});
+        const {error} = await inbox.upload(key, Buffer.from(record), {contentType:'application/json'});
+        if (error) throw error;
+        res.status(201).json({saved:true});
+    } catch {
+        res.status(503).json({saved:false});
+    }
+});
+
+app.get('/api/messages', authenticateToken, async (req, res) => {
+    res.set('Cache-Control','private, no-store');
+    const offset = Number(req.query.offset || 0);
+    if (!Number.isSafeInteger(offset) || offset < 0) return res.sendStatus(400);
+    try {
+        const {data,error} = await inbox.list('', {limit:11,offset,sortBy:{column:'name',order:'desc'}});
+        if (error) throw error;
+        const messages = await Promise.all(data.slice(0,10).map(async file => {
+            const result = await inbox.download(file.name);
+            if (result.error) throw result.error;
+            return JSON.parse(await result.data.text());
+        }));
+        res.json({messages,more:data.length > 10});
+    } catch {
+        res.status(503).json({error:'Could not load messages'});
+    }
+});
+
 app.get('/api/contact', async (req, res) => {
     try {
         let { data, error } = await supabase.from('contact_settings').select('*').limit(1).single();

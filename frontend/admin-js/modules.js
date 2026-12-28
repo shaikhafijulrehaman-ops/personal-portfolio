@@ -587,6 +587,38 @@ export const lazyLoaders = {
     // MODULE: Contact
     // ------------------------------------------
     contact: async () => {
+        const list = document.getElementById('message-list');
+        const older = document.getElementById('older-messages');
+        async function loadMessages(offset = 0) {
+            older.disabled = true;
+            try {
+                const {messages,more} = await apiRequest('/api/messages?offset=' + offset);
+                if (!offset) list.textContent = messages.length ? '' : 'No messages yet.';
+                for (const item of messages) {
+                    const row = document.createElement('details');
+                    row.style.cssText = 'padding:14px 0;overflow-wrap:anywhere;border-bottom:1px solid #8884';
+                    const title = document.createElement('summary');
+                    title.style.cursor = 'pointer';
+                    title.textContent = item.subject + ' — ' + item.name + ' · ' + new Date(item.received).toLocaleString();
+                    const body = document.createElement('p');
+                    body.style.cssText = 'white-space:pre-wrap;margin:12px 0';
+                    body.textContent = item.message;
+                    const reply = document.createElement('a');
+                    reply.textContent = 'Reply to ' + item.email;
+                    reply.href = 'mailto:' + encodeURIComponent(item.email).replace('%40','@') + '?subject=' + encodeURIComponent('Re: ' + item.subject);
+                    row.append(title,body,reply);
+                    list.append(row);
+                }
+                older.hidden = !more;
+                older.onclick = () => loadMessages(offset + messages.length);
+            } catch {
+                if (!offset) list.textContent = 'Inbox unavailable. Refresh to try again.';
+            } finally {
+                older.disabled = false;
+            }
+        }
+        loadMessages();
+
         const contact = await apiRequest('/api/contact');
         if (contact) {
             document.getElementById('contact-email').value = contact.email || '';

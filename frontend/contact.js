@@ -19,31 +19,69 @@
         const recipient = decodeURIComponent(target.pathname.slice(1));
         target.pathname = '/ajax' + target.pathname;
         button.disabled = true;
-        button.textContent = 'Sending…';
-        status.textContent = 'Sending your message. Please keep this page open.';
+        button.textContent = 'Submitting…';
+        status.textContent = 'Saving your message…';
+        const controls = ['name', 'email', 'subject', 'message'].map(key => form.elements.namedItem(key));
+        controls.forEach(input => input.readOnly = true);
+        const restore = () => {
+            controls.forEach(input => input.readOnly = false);
+            button.disabled = false;
+            button.textContent = 'Send Message';
+        };
+        // Save before confirming receipt. Notification delivery can take over a minute.
+        let saved = false;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 115000);
+        const timeout = setTimeout(() => controller.abort(), 8000);
         try {
+            const response = await fetch('/api/messages', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify(fields),
+                signal: controller.signal
+            });
+            if (response.status === 429 || response.status === 400) {
+                status.textContent = response.status === 429 ? 'Please wait a minute before trying again.' : 'Please check your email and other fields.';
+                restore();
+                return;
+            }
+            saved = response.ok && (await response.json()).saved === true;
+        } catch {
+            // Fall back to direct delivery if the inbox is unavailable.
+        } finally {
+            clearTimeout(timeout);
+        }
+        async function notify() {
             const response = await fetch(target.href, {
                 method: 'POST',
                 headers: { Accept: 'application/json' },
                 body: new URLSearchParams(fields),
-                signal: controller.signal
+                keepalive: true
             });
-            const result = await response.json();
-            if (!response.ok || String(result.success) !== 'true') throw new Error('Unconfirmed');
+            if (!response.ok || String((await response.json()).success) !== 'true') throw new Error('Unconfirmed');
+        }
+        if (saved) {
+            notify().catch(() => console.warn('Email notification unconfirmed. Message saved in inbox.'));
+            form.reset();
+            status.textContent = 'Thank you! Your message has been received.';
+            restore();
+            return;
+        }
+        const link = document.createElement('a');
+        link.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(fields.subject)
+            + '&body=' + encodeURIComponent(fields.message + '\n\n' + fields.name + '\n' + fields.email);
+        link.textContent = recipient;
+        status.replaceChildren('Trying email delivery. You can also contact ', link, '.');
+        button.textContent = 'Checking email…';
+        let timer;
+        try {
+            await Promise.race([notify(),new Promise((_,reject) => { timer = setTimeout(reject, 7000); })]);
             status.textContent = 'Thank you! Your message has been sent.';
             form.reset();
         } catch {
-            const link = document.createElement('a');
-            link.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(fields.subject)
-                + '&body=' + encodeURIComponent(fields.message + '\n\n' + fields.name + '\n' + fields.email);
-            link.textContent = recipient;
-            status.replaceChildren('Delivery could not be confirmed. You can email me at ', link, '.');
+            status.replaceChildren('Email may still arrive. For direct contact, email ', link, '.');
         } finally {
-            clearTimeout(timeout);
-            button.disabled = false;
-            button.textContent = 'Send Message';
+            clearTimeout(timer);
+            restore();
         }
     });
 })();

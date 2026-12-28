@@ -468,6 +468,11 @@
              ======================================================== -->
         <section id="module-contact" class="dashboard-module">
             <div class="admin-card">
+                <h2>Contact inbox</h2>
+                <div id="message-list">Loading messages…</div>
+                <button type="button" id="older-messages" hidden>Older messages</button>
+            </div>
+            <div class="admin-card">
                 <form id="contact-form">
                     <div class="form-grid">
                         <div class="form-group">
@@ -1514,7 +1519,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 
     <!-- Admin dashboard core client-side controller script -->
-    <script type="module" src="admin-js/app.js?v=7"></script>
+    <script type="module" src="admin-js/app.js?v=8"></script>
 
     <!-- Reusable Premium Confirmation Modal HTML -->
     <div class="modal-overlay" id="confirm-modal-overlay">
