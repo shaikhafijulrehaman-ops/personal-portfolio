@@ -1,22 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
-
 :root {
-    --primary: #3B82F6;
+    --primary: #bd401c;
     --secondary: #64748B;
-    --accent: #3B82F6;
-    --accent-gradient: #60A5FA;
-    --bg: #F8FAFC;
+    --accent: #bd401c;
+    --accent-gradient: #d6582f;
+    --bg: #faf6ee;
     --bg-secondary: #EEF2F7;
     --card-bg: #FFFFFF;
     --card-hover-bg: #FFFFFF;
-    --text: #0F172A;
+    --text: #272139;
     --text-muted: #475569;
     --text-light: #64748B;
     --border: #E2E8F0;
-    --border-hover: #3B82F6;
-    --glow: rgba(59, 130, 246, 0.04);
-    --glow-hover: rgba(59, 130, 246, 0.12);
-    --hover: #2563EB;
+    --border-hover: #bd401c;
+    --glow: rgba(189, 64, 28, 0.04);
+    --glow-hover: rgba(189, 64, 28, 0.12);
+    --hover: #bd401c;
     --success: #22C55E;
     --avatar-size: 300px;
     --profile-size: 250px;
@@ -30,7 +28,7 @@
     
     /* Fallbacks for backward compatibility */
     --red: #EF4444;
-    --black: #0F172A;
+    --black: #272139;
     --white: #FFFFFF;
     --gray: #64748B;
 }
@@ -45,7 +43,7 @@
 body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: var(--sans);
     overflow-x: hidden;
     padding-top: 20px;
     position: relative;
@@ -60,7 +58,7 @@ body::before {
     left: -10%;
     width: 50%;
     height: 50%;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.04) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(189, 64, 28, 0.04) 0%, transparent 70%);
     z-index: -2;
     pointer-events: none;
     animation: floatBlob1 20s infinite alternate ease-in-out;
@@ -117,12 +115,12 @@ body::after {
     background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-    background: rgba(59, 130, 246, 0.2);
+    background: rgba(189, 64, 28, 0.2);
     border-radius: 5px;
     border: 2px solid var(--bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(59, 130, 246, 0.4);
+    background: rgba(189, 64, 28, 0.4);
 }
 
 /* Typography & Layout Rules */
@@ -159,7 +157,7 @@ header {
 }
 
 .logo h1 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 26px;
     letter-spacing: 2px;
 }
@@ -257,7 +255,7 @@ section {
 }
 
 .section-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 42px;
     margin-bottom: 70px;
     text-align: center;
@@ -302,14 +300,14 @@ section {
     justify-content: center;
     padding: 100px 80px 80px; /* Account for fixed header */
     margin: 0 auto;
-    background: #F8FAFC; /* Premium light theme by default */
+    background: #faf6ee; /* Premium light theme by default */
     transition: background-color 0.4s ease, color 0.4s ease;
     color: #334155;
 }
 
 /* Default slate-dark colors (Premium Light Theme by default) */
 .main .hi h1 {
-    color: #0F172A !important;
+    color: #272139 !important;
 }
 .main .main h3 {
     color: #1E293B !important;
@@ -328,13 +326,13 @@ section {
 .main .btn a.btn-secondary {
     background: #FFFFFF !important;
     border: 1px solid #E2E8F0 !important;
-    color: #0F172A !important;
+    color: #272139 !important;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
 }
 .main .btn a.btn-secondary:hover {
     background: #F1F5F9 !important;
     border-color: #CBD5E1 !important;
-    color: #0F172A !important;
+    color: #272139 !important;
 }
 
 /* Dark Theme Overrides (only when dark background or dark overlay is active) */
@@ -342,7 +340,7 @@ section {
     background: #080b11 !important;
 }
 .main.theme-dark .hi h1 {
-    color: #F8FAFC !important;
+    color: #faf6ee !important;
 }
 .main.theme-dark .main h3 {
     color: #E2E8F0 !important;
@@ -361,13 +359,13 @@ section {
 .main.theme-dark .btn a.btn-secondary {
     background: rgba(255, 255, 255, 0.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    color: #F8FAFC !important;
+    color: #faf6ee !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
 }
 .main.theme-dark .btn a.btn-secondary:hover {
     background: rgba(255, 255, 255, 0.15) !important;
     border-color: rgba(255, 255, 255, 0.3) !important;
-    color: #F8FAFC !important;
+    color: #faf6ee !important;
 }
 
 .hero-bg-container {
@@ -429,14 +427,14 @@ section {
 
 .hi h1 {
     color: var(--text);
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 52px;
     letter-spacing: 2px;
     line-height: 1.1; /* Line height 1.1 */
 }
 
 .main h3 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     color: var(--primary);
     font-size: 32px;
     display: flex;
@@ -504,7 +502,7 @@ section {
     background: var(--primary);
     color: #FFFFFF !important;
     border: 1px solid var(--primary);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    box-shadow: 0 4px 12px rgba(189, 64, 28, 0.15);
 }
 .btn a:first-child:hover {
     background: var(--hover);
@@ -536,7 +534,7 @@ section {
     color: var(--primary) !important;
 }
 .btn a:nth-child(3):hover {
-    background: rgba(59, 130, 246, 0.05);
+    background: rgba(189, 64, 28, 0.05);
     border-color: var(--hover);
     color: var(--hover) !important;
     transform: translateY(-2px);
@@ -563,7 +561,7 @@ section {
     height: 250px;
     border-radius: 50%;
     border: 4px solid #FFFFFF;
-    box-shadow: 0 10px 40px rgba(59, 130, 246, 0.15);
+    box-shadow: 0 10px 40px rgba(189, 64, 28, 0.15);
     background: var(--card-bg);
     backdrop-filter: blur(10px);
     overflow: hidden;
@@ -606,7 +604,7 @@ section {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    border: 1px dashed rgba(59, 130, 246, 0.15);
+    border: 1px dashed rgba(189, 64, 28, 0.15);
     z-index: 4; /* sit outside profile image */
     pointer-events: none;
     animation: spin-clockwise 25s linear infinite;
@@ -638,7 +636,7 @@ section {
 .icon:hover {
     background: var(--primary);
     border-color: var(--primary);
-    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+    box-shadow: 0 8px 20px rgba(189, 64, 28, 0.25);
     transform: scale(1.2) !important;
 }
 
@@ -754,7 +752,7 @@ section {
 }
 
 .skills-category h3 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     color: var(--accent);
     font-size: 18px;
     margin-bottom: 20px;
@@ -789,7 +787,7 @@ section {
     background: #FFFFFF;
     border-color: var(--primary);
     transform: translateY(-3px);
-    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.1);
+    box-shadow: 0 5px 15px rgba(189, 64, 28, 0.1);
 }
 
 .skill-card i {
@@ -812,12 +810,12 @@ section {
     content: '';
     position: absolute;
     width: 4px;
-    background: #3B82F6 !important;
+    background: #bd401c !important;
     top: 0;
     bottom: 0;
     left: 50%;
     margin-left: -2px;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 10px rgba(189, 64, 28, 0.4);
 }
 
 .timeline-item {
@@ -833,17 +831,17 @@ section {
     height: 18px;
     right: -9px;
     background-color: #FFFFFF !important;
-    border: 4px solid #3B82F6 !important;
+    border: 4px solid #bd401c !important;
     top: 25px;
     border-radius: 50%;
     z-index: 2;
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 10px rgba(189, 64, 28, 0.4);
     transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
 .timeline-item:hover::after {
     transform: scale(1.3);
-    background-color: #3B82F6 !important;
+    background-color: #bd401c !important;
 }
 
 .timeline-left {
@@ -859,8 +857,8 @@ section {
 }
 
 .timeline-content.glass-card {
-    background: #0F172A !important;
-    border: 1px solid rgba(59, 130, 246, 0.25) !important;
+    background: #272139 !important;
+    border: 1px solid rgba(189, 64, 28, 0.25) !important;
     border-radius: 20px !important;
     padding: 25px !important;
     box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3) !important;
@@ -869,14 +867,14 @@ section {
 
 .timeline-content.glass-card:hover {
     transform: translateY(-5px) !important;
-    border-color: #3B82F6 !important;
-    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.3) !important;
-    background: #0F172A !important;
+    border-color: #bd401c !important;
+    box-shadow: 0 12px 30px rgba(189, 64, 28, 0.3) !important;
+    background: #272139 !important;
 }
 
 .timeline-date {
-    font-family: 'Orbitron', sans-serif;
-    color: #3B82F6 !important;
+    font-family: var(--sans);
+    color: #bd401c !important;
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 8px;
@@ -903,9 +901,9 @@ section {
 }
 
 .timeline-badge {
-    background: rgba(59, 130, 246, 0.15) !important;
-    border: 1px solid #3B82F6 !important;
-    color: #3B82F6 !important;
+    background: rgba(189, 64, 28, 0.15) !important;
+    border: 1px solid #bd401c !important;
+    color: #bd401c !important;
     font-size: 12px;
     padding: 3px 8px;
     border-radius: 8px;
@@ -957,7 +955,7 @@ section {
 }
 
 .project-content h3 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 20px;
     margin-bottom: 12px;
     color: var(--text);
@@ -1015,12 +1013,12 @@ section {
 .btn-demo {
     border: 1px solid var(--primary);
     color: var(--primary) !important;
-    background: rgba(59, 130, 246, 0.05);
+    background: rgba(189, 64, 28, 0.05);
 }
 
 .btn-demo:hover {
     background: var(--primary);
-    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 5px 15px rgba(189, 64, 28, 0.2);
     color: #FFFFFF !important;
 }
 
@@ -1046,7 +1044,7 @@ section {
 }
 
 .filter-btn {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 13px;
     font-weight: 600;
     padding: 10px 24px;
@@ -1064,12 +1062,12 @@ section {
     background: var(--primary);
     border-color: var(--primary);
     color: #FFFFFF !important;
-    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 8px 20px rgba(189, 64, 28, 0.2);
     transform: translateY(-2px);
 }
 
 .projects-category-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 22px;
     font-weight: 700;
     color: var(--text);
@@ -1127,7 +1125,7 @@ section {
 .upcoming-badge {
     font-size: 10px;
     font-weight: 600;
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     padding: 4px 10px;
     border-radius: 4px;
     text-transform: uppercase;
@@ -1140,14 +1138,14 @@ section {
     right: 15px;
     font-size: 10px;
     font-weight: 600;
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     background: linear-gradient(135deg, var(--accent) 0%, var(--accent-gradient) 100%);
     color: #fff;
     padding: 4px 10px;
     border-radius: 4px;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 4px 10px rgba(189, 64, 28, 0.3);
 }
 
 .project-date {
@@ -1267,7 +1265,7 @@ section {
 }
 
 .github-repos-wrapper h3 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 22px;
     color: var(--text);
     margin-bottom: 25px;
@@ -1304,7 +1302,7 @@ section {
 .repo-header a {
     color: var(--text);
     text-decoration: none;
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--sans);
     font-size: 16px;
     font-weight: 600;
     transition: color 0.3s;
@@ -1452,7 +1450,7 @@ section {
     outline: none;
     border-color: var(--accent);
     background: #FFFFFF;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 4px rgba(189, 64, 28, 0.1);
 }
 
 .contact-form button {
@@ -1465,11 +1463,11 @@ section {
     font-size: 14px;
     font-weight: 500;
     transition: 0.3s ease;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 4px 12px rgba(189, 64, 28, 0.2);
 }
 
 .contact-form button:hover {
-    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 6px 20px rgba(189, 64, 28, 0.3);
     background: var(--hover);
     color: #FFFFFF;
     transform: translateY(-2px);
@@ -1596,9 +1594,9 @@ body.fade-out {
 .upcoming-badge.stage-in-progress,
 .upcoming-badge.stage-alpha,
 .upcoming-badge.stage-beta {
-    background: rgba(59, 130, 246, 0.08) !important;
+    background: rgba(189, 64, 28, 0.08) !important;
     color: var(--primary) !important;
-    border-color: rgba(59, 130, 246, 0.2) !important;
+    border-color: rgba(189, 64, 28, 0.2) !important;
 }
 
 .upcoming-badge.badge-soon {
@@ -1611,12 +1609,12 @@ body.fade-out {
 .btn-primary {
     background: linear-gradient(135deg, var(--primary) 0%, var(--accent-gradient) 100%) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2) !important;
+    box-shadow: 0 4px 12px rgba(189, 64, 28, 0.2) !important;
 }
 
 .btn-primary:hover {
     background: linear-gradient(135deg, var(--hover) 0%, var(--primary) 100%) !important;
-    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3) !important;
+    box-shadow: 0 6px 20px rgba(189, 64, 28, 0.3) !important;
     transform: translateY(-2px) !important;
 }
 
@@ -1842,8 +1840,8 @@ body.fade-out {
     .project-card:hover,
     .upcoming-card:hover {
         transform: translateY(-4px) !important;
-        border-color: rgba(59, 130, 246, 0.3) !important;
-        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.18) !important;
+        border-color: rgba(189, 64, 28, 0.3) !important;
+        box-shadow: 0 10px 25px rgba(189, 64, 28, 0.18) !important;
         background: rgba(255, 255, 255, 0.05) !important;
     }
 
@@ -1858,8 +1856,8 @@ body.fade-out {
 
     .timeline-container::after {
         left: 20px !important;
-        background: #3B82F6 !important;
-        box-shadow: 0 0 12px rgba(59, 130, 246, 0.4) !important;
+        background: #bd401c !important;
+        box-shadow: 0 0 12px rgba(189, 64, 28, 0.4) !important;
     }
 
     .timeline-item {
@@ -1870,8 +1868,8 @@ body.fade-out {
     }
 
     @keyframes timelineDotGlow {
-        0%, 100% { box-shadow: 0 0 6px rgba(59, 130, 246, 0.4); }
-        50% { box-shadow: 0 0 16px #3B82F6; }
+        0%, 100% { box-shadow: 0 0 6px rgba(189, 64, 28, 0.4); }
+        50% { box-shadow: 0 0 16px #bd401c; }
     }
 
     .timeline-item::after {
@@ -1879,14 +1877,14 @@ body.fade-out {
         width: 16px !important;
         height: 16px !important;
         background-color: #FFFFFF !important;
-        border: 3px solid #3B82F6 !important;
+        border: 3px solid #bd401c !important;
         top: 28px !important;
         animation: timelineDotGlow 2.5s infinite ease-in-out !important;
     }
 
     .timeline-item:hover::after {
         transform: scale(1.4) !important;
-        background-color: #3B82F6 !important;
+        background-color: #bd401c !important;
     }
 
     .timeline-right {
@@ -1900,17 +1898,17 @@ body.fade-out {
     .timeline-content.glass-card {
         padding: 22px !important;
         border-radius: 20px !important;
-        background: #0F172A !important;
-        border: 1px solid rgba(59, 130, 246, 0.25) !important;
+        background: #272139 !important;
+        border: 1px solid rgba(189, 64, 28, 0.25) !important;
         box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.3) !important;
         transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
     }
 
     .timeline-content.glass-card:hover {
         transform: translateY(-5px) !important;
-        box-shadow: 0 12px 30px rgba(59, 130, 246, 0.3) !important;
-        border-color: #3B82F6 !important;
-        background: #0F172A !important;
+        box-shadow: 0 12px 30px rgba(189, 64, 28, 0.3) !important;
+        border-color: #bd401c !important;
+        background: #272139 !important;
     }
 
     /* GitHub Repos Grid spacing and scaling */
@@ -1936,8 +1934,8 @@ body.fade-out {
 
     .repo-card:hover {
         transform: translateY(-4px) !important;
-        border-color: rgba(59, 130, 246, 0.25) !important;
-        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.12) !important;
+        border-color: rgba(189, 64, 28, 0.25) !important;
+        box-shadow: 0 10px 25px rgba(189, 64, 28, 0.12) !important;
         background: rgba(255, 255, 255, 0.04) !important;
     }
 
@@ -2072,7 +2070,7 @@ section[hidden], a[hidden], li[hidden] { display: none !important; }
     background: white;
     font: 600 14px/1.5 Poppins, sans-serif;
 }
-.showcase-controls .view-toggle { background: #205ace; border-color: #205ace; color: white; }
+.showcase-controls .view-toggle { background: #bd401c; border-color: #bd401c; color: white; }
 .showcase-controls button:hover { box-shadow: 0 4px 14px var(--glow-hover); }
 .showcase [hidden] { display: none !important; }
 .showcase-rail {
