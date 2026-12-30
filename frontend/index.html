@@ -15,7 +15,7 @@
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" sizes="any" href="shaik.svg?v=1">
     <link rel="preload" href="https://wkxovpkrcijzcrmedyva.supabase.co/storage/v1/object/public/media/library/1798476587793_shaik_hero.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="poster.css?v=blue">
-    <link rel="stylesheet" href="glass.css?v=2">
+    <link rel="stylesheet" href="glass.css?v=5">
     <script>
         (() => {
             const url = new URL(location.href);
@@ -64,6 +64,7 @@
         <div class="poster">
             <div id="roles">AI/ML Student · Full Stack Web Developer</div>
             <h1><span>Shaik</span> <em>Hafijulrehaman</em></h1>
+            <script src="smoky-name.js"></script>
             <div class="spread">
                 <div class="intro">
                     <strong>Based in Vijayawada, India.</strong>
@@ -274,6 +275,7 @@
                         <i class="fa-brands fa-whatsapp"></i>
                     </a>
                 </div>
+                <div class="hafi-cube"></div>
             </div>
             <div class="contact-form glass-card" data-aos="fade-left" data-aos-duration="1000">
                 <form id="contact-form" action="https://formsubmit.co/shaikhafijulrehaman@gmail.com" method="POST">
@@ -400,8 +402,10 @@
                     // 1. Populate Hero
                     if (heroRes && heroRes.name) {
                         const [first,...rest] = heroRes.name.trim().split(/\s+/);
-                        document.querySelector('#home h1 span').textContent = first;
-                        document.querySelector('#home h1 em').textContent = rest.join(' ');
+                        const firstName = document.querySelector('#home h1 span');
+                        const lastName = document.querySelector('#home h1 em');
+                        if (firstName.textContent !== first) firstName.textContent = first;
+                        if (lastName.textContent !== rest.join(' ')) lastName.textContent = rest.join(' ');
                         if (heroRes.description) document.querySelector('#home p').textContent = heroRes.description;
                         if (heroRes.avatar_url) {
                             document.querySelector('#hero-avatar').src = optimizeImageUrl(heroRes.avatar_url, 400);
@@ -1347,6 +1351,28 @@
                 history.replaceState(history.state, '', url);
             }));
         })();
+    </script>
+    <script type="module">
+        const host = document.querySelector('.hafi-cube');
+        async function loadCube() {
+            try {
+                const { mountCube } = await import('./onyx/hafi-cube.js?v=2');
+                mountCube(host);
+            } catch (error) {
+                host.hidden = true;
+                console.warn('Unable to load contact animation', error);
+            }
+        }
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+                if (!entries.some(entry => entry.isIntersecting)) return;
+                observer.disconnect();
+                loadCube();
+            }, { rootMargin: '450px' });
+            observer.observe(host);
+        } else {
+            loadCube();
+        }
     </script>
 </body>
 </html>
