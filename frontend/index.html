@@ -15,6 +15,21 @@
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" sizes="any" href="shaik.svg?v=1">
     <link rel="preload" href="https://wkxovpkrcijzcrmedyva.supabase.co/storage/v1/object/public/media/library/1798476587793_shaik_hero.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="poster.css?v=blue">
+    <link rel="stylesheet" href="glass.css?v=2">
+    <script>
+        (() => {
+            const url = new URL(location.href);
+            const requested = url.searchParams.get('theme');
+            let saved;
+            try { saved = localStorage.getItem('portfolio-glass'); } catch {}
+            const choice = (requested || saved) === 'ocean' ? 'ocean' : 'pearl';
+            document.documentElement.dataset.glass = choice;
+            if (requested && requested !== choice) {
+                url.searchParams.set('theme', choice);
+                history.replaceState(history.state, '', url);
+            }
+        })();
+    </script>
 </head>
 <body>
 
@@ -65,6 +80,10 @@
                 <div class="tags" aria-hidden="true"><span>Full stack dev</span><span>AI / ML</span></div>
             </div>
             <div class="under">
+                <div class="palette" role="group" aria-label="Glass theme">
+                    <button type="button" data-pick="pearl">Pearl</button>
+                    <button type="button" data-pick="ocean">Ocean</button>
+                </div>
                 <a aria-label="GitHub" href="https://github.com/shaikhafijulrehaman-ops" target="_blank" rel="noopener">GitHub ↗</a>
                 <a aria-label="LinkedIn" href="https://www.linkedin.com/in/shaik-hafijulrehaman-b78793358" target="_blank" rel="noopener">LinkedIn ↗</a>
                 <a href="#about">More about me ↓</a>
@@ -1309,6 +1328,25 @@
                 }
             }
         });
+    </script>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const buttons = document.querySelectorAll('[data-pick]');
+            function selectTheme(choice) {
+                root.dataset.glass = choice;
+                buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.pick === choice));
+            }
+            selectTheme(root.dataset.glass);
+            buttons.forEach(button => button.addEventListener('click', () => {
+                const choice = button.dataset.pick;
+                selectTheme(choice);
+                try { localStorage.setItem('portfolio-glass', choice); } catch {}
+                const url = new URL(location.href);
+                url.searchParams.set('theme', choice);
+                history.replaceState(history.state, '', url);
+            }));
+        })();
     </script>
 </body>
 </html>
